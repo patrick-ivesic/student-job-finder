@@ -11,7 +11,7 @@ const noEmoji = (s) => clean(s.replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, 
 // studentski-poslovi.hr — student-only board; Osijek + work-from-home listings
 export async function studentskiPoslovi() {
   const jobs = [];
-  for (const path of ['poslovi/osijek', 'poslovi/rad-od-kuce']) {
+  for (const path of ['poslovi/osijek', 'poslovi/zupanija/osjecko-baranjska', 'poslovi/rad-od-kuce']) {
     for (let page = 1; page <= 3; page++) {
       const $ = cheerio.load(await get(`https://studentski-poslovi.hr/${path}?page=${page}`));
       const cards = $('[data-job-impression]');
