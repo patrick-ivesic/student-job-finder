@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Student Job Finder</title>
+  <meta name="description" content="Student jobs in Osijek and remote IT jobs, updated every 30 minutes.">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="32" height="32">
+      <div>
+        <h1>Student Job Finder</h1>
+        <p id="updated" class="muted">Loading…</p>
+      </div>
+    </div>
+    <input id="q" type="search" placeholder="Search title, company, location…" autocomplete="off">
+    <nav id="filters" class="chips" aria-label="Filters">
+      <button data-f="all" class="on">All</button>
+      <button data-f="it">💻 IT</button>
+      <button data-f="osijek">📍 Osijek</button>
+      <button data-f="remote">🌍 Remote</button>
+      <button data-f="hr">🇭🇷 Croatia</button>
+      <button data-f="intl">✈️ International</button>
+      <button data-f="new">🆕 New</button>
+      <button data-f="saved">★ Saved</button>
+      <button data-f="applied">✓ Applied</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="count" class="muted"></p>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty" hidden>No jobs match these filters.</p>
+    <details class="sources">
+      <summary>Sources &amp; status</summary>
+      <ul id="status"></ul>
+      <p class="muted">Seen a job on Facebook/Instagram? Forward the post to the Telegram bot and it appears here on the next run.</p>
+    </details>
+  </main>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
