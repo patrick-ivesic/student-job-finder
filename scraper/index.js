@@ -3,6 +3,7 @@ import { classify } from './classify.js';
 import * as hr from './sources/croatia.js';
 import * as intl from './sources/remote.js';
 import * as tg from './telegram.js';
+const { esc } = tg;
 
 const DRY = process.argv.includes('--dry');
 const JOBS_FILE = 'data/jobs.json';
@@ -87,6 +88,27 @@ if (tg.enabled && !DRY && fresh.length) {
     for (const j of fresh.filter((j) => j.source !== 'telegram').slice(0, MAX_PUSH)) await tg.send(`🆕 ${tg.formatJob(j)}`);
     if (fresh.length > MAX_PUSH) await tg.send(`…and <b>${fresh.length - MAX_PUSH}</b> more new jobs${APP_URL ? `: ${APP_URL}` : ''}`);
   }
+}
+
+// 4b. daily reminder (first run after 09:00 Zagreb time): check login-only Student servis ads + 24h digest
+const zg = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zagreb' }); // "YYYY-MM-DD HH:MM:SS"
+const today = zg.slice(0, 10);
+if (tg.enabled && !DRY && state.lastReminder !== today && +zg.slice(11, 13) >= 9) {
+  const last24 = merged.filter((j) => Date.now() - new Date(j.firstSeen) < 864e5);
+  const topIt = last24.filter((j) => j.it).slice(0, 3);
+  const lines = [
+    '☀️ <b>Dobro jutro! Daily job check</b>',
+    '',
+    '🔒 Student servis Osijek ads need your AAI login, so check them yourself:',
+    'https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/',
+    '📘 Also check their Facebook page: https://www.facebook.com/pages/Studentski-servis-Osijek-Studentski-centar-u-Osijeku/138315679674425',
+    '↪️ Found something good? Forward or paste it here and it lands in the app.',
+    '',
+    `📊 Last 24h: <b>${last24.length}</b> new jobs (${last24.filter((j) => j.it).length} IT) · ${merged.length} total`,
+    ...topIt.map((j) => `• <a href="${esc(j.url)}">${esc(j.title)}</a>`),
+    APP_URL && `\n${APP_URL}`,
+  ].filter((l) => typeof l === 'string');
+  try { await tg.send(lines.join('\n')); state.lastReminder = today; } catch (e) { console.warn('reminder', e.message); }
 }
 
 // 5. save

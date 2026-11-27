@@ -44,6 +44,9 @@ main { max-width: 820px; margin: 0 auto; padding: 12px 16px 40px; }
 .actions a, .actions button { font-size: 13px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; text-decoration: none; }
 .actions a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .actions button.on { border-color: var(--accent); color: var(--accent); }
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 10px; border-radius: var(--radius);
+  background: var(--accent-soft); color: var(--text); text-decoration: none; font-size: 13px; border: 1px solid var(--line); }
+.banner b { color: var(--accent); }
 .empty { text-align: center; color: var(--muted); padding: 40px 0; }
 .sources { margin-top: 24px; font-size: 13px; color: var(--muted); }
 .sources summary { cursor: pointer; }
