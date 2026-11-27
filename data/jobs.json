@@ -1,56 +1,63 @@
 {
- "updated": "2026-11-27T23:02:17.914Z",
+ "updated": "2026-11-27T23:08:31.392Z",
  "status": {
   "remotive.com": {
    "ok": true,
    "raw": 17,
-   "ms": 296,
+   "ms": 138,
    "kept": 0
   },
   "arbeitnow.com": {
    "ok": true,
    "raw": 15,
-   "ms": 411,
+   "ms": 182,
    "kept": 0
   },
   "himalayas.app": {
    "ok": true,
    "raw": 100,
-   "ms": 597,
+   "ms": 260,
    "kept": 2
   },
   "jobicy.com": {
    "ok": true,
    "raw": 100,
-   "ms": 609,
+   "ms": 362,
+   "kept": 1
+  },
+  "weworkremotely.com": {
+   "ok": true,
+   "raw": 25,
+   "ms": 493,
    "kept": 1
   },
   "remoteok.com": {
    "ok": true,
    "raw": 100,
-   "ms": 733,
-   "kept": 0
-  },
-  "moj-posao.net": {
-   "ok": false,
-   "error": "403 https://www.moj-posao.net/Pretraga-Poslova/?keyword=student",
+   "ms": 1106,
    "kept": 0
   },
   "studentski-poslovi.hr": {
    "ok": true,
    "raw": 28,
-   "ms": 4356,
+   "ms": 4105,
    "kept": 12
   },
   "linkedin.com": {
    "ok": true,
-   "raw": 38,
-   "ms": 7970,
+   "raw": 41,
+   "ms": 9559,
+   "kept": 1
+  },
+  "moj-posao.net": {
+   "ok": true,
+   "raw": 305,
+   "ms": 13082,
    "kept": 0
   },
-  "weworkremotely.com": {
-   "ok": false,
-   "error": "The operation was aborted due to timeout",
+  "manual": {
+   "ok": true,
+   "raw": 0,
    "kept": 0
   }
  },
@@ -143,7 +150,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:59:08.960Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "market": "intl",
@@ -167,7 +174,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:59:08.960Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "market": "intl",
@@ -264,7 +271,7 @@
    "region": "open",
    "score": 71,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4494392137",
@@ -334,7 +341,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "sp-90113",
@@ -353,7 +360,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "sp-90093",
@@ -372,7 +379,7 @@
    "region": "croatia",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4492865620",
@@ -442,7 +449,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "sp-89995",
@@ -461,7 +468,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4492528062",
@@ -497,7 +504,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "sp-89914",
@@ -516,7 +523,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4461543499",
@@ -637,7 +644,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "sp-89875",
@@ -656,7 +663,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "sp-89855",
@@ -675,7 +682,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4447127329",
@@ -711,7 +718,7 @@
    "region": "croatia",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4473185042",
@@ -746,7 +753,7 @@
    "region": "open",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:59:08.960Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4483573783",
@@ -763,7 +770,7 @@
    "region": "croatia",
    "score": 57,
    "firstSeen": "2026-11-27T22:51:56.071Z",
-   "lastSeen": "2026-11-27T22:59:08.960Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   },
   {
    "id": "li-4493891530",
@@ -952,7 +959,7 @@
    "region": "croatia",
    "score": 40,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:02:17.914Z"
+   "lastSeen": "2026-11-27T23:08:31.392Z"
   }
  ]
 }
