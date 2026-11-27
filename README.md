@@ -23,7 +23,7 @@ GitHub Actions (`.github/workflows/scrape.yml`) → `npm run scrape` → `data/j
 ## Local dev
 ```
 npm install
-npm run scrape -- --dry   # scrape without Telegram / state
+npm run scrape -- --dry   # scrape without notifications / state
 npm run dev               # http://localhost:5173
 ```
 
