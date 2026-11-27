@@ -1,5 +1,7 @@
 import * as cheerio from 'cheerio';
+import fs from 'fs';
 import { get, clean } from '../http.js';
+import { classify } from '../classify.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hrDate = (s) => {
@@ -101,5 +103,49 @@ export async function linkedin() {
     });
     await sleep(1500);
   }
-  return jobs;
+  return verifyWorkMode(jobs);
+}
+
+// LinkedIn's "remote" filter lets hybrid / in-office jobs through. For every remote-labelled job that
+// would pass our rules, read the posting itself and decide. Verdicts are cached in data/ so each job
+// is fetched once; unverified jobs are held back until a later run (rate limit: ~1 request / 3 s).
+const VERDICTS = 'data/linkedin-verdicts.json';
+const MAX_FETCH = 25;
+const STRONG_REMOTE = /\b(fully remote|100\s?% remote|remote[- ]first|work from anywhere|work from home|potpuno remote|rad od kuće|rad na daljinu)\b/i;
+const ON_SITE = /\b(hybrid|hibrid\w*|in[- ]office|on[- ]?site|in[- ]person|office[- ]based|days? (a|per) week (in|at|from) (the |our )?(office|hub|hq)|(based|located) (in|at|out of) our .{0,30}(office|hub|hq|headquarters)|relocat\w+)\b|\blocation:\s*(?!remote)[A-ZČĆŽŠĐ]/i;
+
+export function workMode(text) {
+  const onsite = ON_SITE.test(text);
+  if (STRONG_REMOTE.test(text) && !/\b(hybrid|hibrid)/i.test(text)) return 'remote';
+  return onsite ? 'onsite' : 'remote';   // no evidence against LinkedIn's label → trust it
+}
+
+async function verifyWorkMode(jobs) {
+  let cache = {};
+  try { cache = JSON.parse(fs.readFileSync(VERDICTS, 'utf8')); } catch {}
+  for (const [id, v] of Object.entries(cache)) if (Date.now() - new Date(v.at) > 60 * 864e5) delete cache[id];
+  let fetched = 0, blocked = false;
+  const out = [];
+  for (const j of jobs) {
+    if (!j.remote) { out.push(j); continue; }
+    if (!cache[j.id] && !classify(j).keep) continue;          // would be dropped anyway → don't spend a request
+    if (!cache[j.id]) {
+      if (blocked || fetched >= MAX_FETCH) continue;          // hold back until verified
+      try {
+        const $ = cheerio.load(await get(`https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${j.id.slice(3)}`));
+        const text = clean($('.show-more-less-html__markup').text());
+        if (!text) continue;
+        cache[j.id] = { mode: workMode(text), at: new Date().toISOString(), desc: text.slice(0, 500) };
+        fetched++;
+        await sleep(3000);
+      } catch (e) { if (/429/.test(e.message)) blocked = true; continue; }
+    }
+    const v = cache[j.id];
+    out.push(v.mode === 'remote' ? { ...j, description: v.desc }
+      : { ...j, remote: false, location: j.location.replace(/^Remote · /, ''), description: v.desc });
+  }
+  fs.mkdirSync('data', { recursive: true });
+  fs.writeFileSync(VERDICTS, JSON.stringify(cache));
+  console.log(`linkedin: verified ${fetched} postings${blocked ? ' (rate-limited, rest next run)' : ''}`);
+  return out;
 }
