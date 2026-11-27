@@ -1,5 +1,5 @@
 // Network-first for jobs.json, cache-first for the app shell → works offline with last data.
-const CACHE = 'sjf-v2';
+const CACHE = 'sjf-v3';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });

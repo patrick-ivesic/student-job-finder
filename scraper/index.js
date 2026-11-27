@@ -2,8 +2,7 @@ import fs from 'fs';
 import { classify } from './classify.js';
 import * as hr from './sources/croatia.js';
 import * as intl from './sources/remote.js';
-import * as tg from './telegram.js';
-const { esc } = tg;
+import * as push from './ntfy.js';
 
 const DRY = process.argv.includes('--dry');
 const JOBS_FILE = 'data/jobs.json';
@@ -21,7 +20,7 @@ const sources = {
 };
 
 const db = readJson(JOBS_FILE, { jobs: [] });
-const state = readJson(STATE_FILE, { tgOffset: 0, seen: {} });
+const state = readJson(STATE_FILE, { seen: {} });
 const firstRun = Object.keys(state.seen).length === 0;
 const now = new Date().toISOString();
 
@@ -39,15 +38,16 @@ const results = await Promise.allSettled(Object.entries(sources).map(async ([nam
     return [];
   }
 }));
-let scraped = results.flatMap((r) => r.value || []);
+const scraped = results.flatMap((r) => r.value || []);
 
-if (tg.enabled && !DRY) {
+// manual paste-ins: posts you share to the "<topic>-add" ntfy topic
+if (push.enabled && !DRY) {
   try {
-    const inbox = await tg.readInbox(state.tgOffset);
-    state.tgOffset = inbox.next;
+    const inbox = await push.readInbox(state.inboxSince);
+    state.inboxSince = inbox.next;
     scraped.push(...inbox.jobs);
-    status.telegram = { ok: true, raw: inbox.jobs.length };
-  } catch (e) { status.telegram = { ok: false, error: e.message }; }
+    status.manual = { ok: true, raw: inbox.jobs.length };
+  } catch (e) { status.manual = { ok: false, error: e.message }; }
 }
 
 // 2. classify + filter + dedupe
@@ -72,43 +72,53 @@ const failed = new Set(Object.entries(status).filter(([, s]) => !s.ok).map(([n])
 for (const j of db.jobs) {
   if (byId.has(j.id)) continue;
   const age = (Date.now() - new Date(j.lastSeen)) / 864e5;
-  if (age < (j.source === 'telegram' ? 30 : 7) || failed.has(j.source)) merged.push(j);
+  if (age < (j.source === 'manual' ? 30 : 7) || failed.has(j.source)) merged.push(j);
 }
 merged.sort((a, b) => b.score - a.score || (b.posted || b.firstSeen).localeCompare(a.posted || a.firstSeen));
 
-// 4. notify
+// 4. notify (ntfy push)
 const fresh = merged.filter((j) => !state.seen[j.id]);
 for (const j of merged) state.seen[j.id] ||= now;
 for (const [id, t] of Object.entries(state.seen)) if ((Date.now() - new Date(t)) / 864e5 > 120) delete state.seen[id];
 
-if (tg.enabled && !DRY && fresh.length) {
-  if (firstRun) {
-    await tg.send(`🚀 Student Job Finder is live! Tracking <b>${merged.length}</b> jobs. You'll get a ping for every new one.${APP_URL ? `\n${APP_URL}` : ''}`);
-  } else {
-    for (const j of fresh.filter((j) => j.source !== 'telegram').slice(0, MAX_PUSH)) await tg.send(`🆕 ${tg.formatJob(j)}`);
-    if (fresh.length > MAX_PUSH) await tg.send(`…and <b>${fresh.length - MAX_PUSH}</b> more new jobs${APP_URL ? `: ${APP_URL}` : ''}`);
+const notify = async (msg) => { try { await push.send(msg); } catch (e) { console.warn('push', e.message); } };
+const appLink = APP_URL ? [{ action: 'view', label: 'Open app', url: APP_URL }] : [];
+
+if (push.enabled && !DRY) {
+  if (!state.pushWelcomed) {
+    await notify({ title: '🚀 Student Job Finder connected', message: `Tracking ${merged.length} jobs. You'll get a ping for every new one.`, click: APP_URL, tags: ['tada'], actions: appLink });
+    state.pushWelcomed = now;
+  } else if (!firstRun) {
+    const real = fresh.filter((j) => j.source !== 'manual');
+    for (const j of real.slice(0, MAX_PUSH)) await notify(push.jobPush(j));
+    if (real.length > MAX_PUSH) await notify({ title: `+${real.length - MAX_PUSH} more new jobs`, message: 'Open the app to see them all.', click: APP_URL, tags: ['briefcase'], actions: appLink });
+    for (const j of fresh.filter((j) => j.source === 'manual')) await notify({ title: '✅ Added to the app', message: j.title, click: APP_URL, priority: 2 });
   }
 }
 
 // 4b. daily reminder (first run after 09:00 Zagreb time): check login-only Student servis ads + 24h digest
 const zg = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zagreb' }); // "YYYY-MM-DD HH:MM:SS"
 const today = zg.slice(0, 10);
-if (tg.enabled && !DRY && state.lastReminder !== today && +zg.slice(11, 13) >= 9) {
+if (push.enabled && !DRY && state.lastReminder !== today && +zg.slice(11, 13) >= 9) {
   const last24 = merged.filter((j) => Date.now() - new Date(j.firstSeen) < 864e5);
-  const topIt = last24.filter((j) => j.it).slice(0, 3);
-  const lines = [
-    '☀️ <b>Dobro jutro! Daily job check</b>',
-    '',
-    '🔒 Student servis Osijek ads need your AAI login, so check them yourself:',
-    'https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/',
-    '📘 Also check their Facebook page: https://www.facebook.com/pages/Studentski-servis-Osijek-Studentski-centar-u-Osijeku/138315679674425',
-    '↪️ Found something good? Forward or paste it here and it lands in the app.',
-    '',
-    `📊 Last 24h: <b>${last24.length}</b> new jobs (${last24.filter((j) => j.it).length} IT) · ${merged.length} total`,
-    ...topIt.map((j) => `• <a href="${esc(j.url)}">${esc(j.title)}</a>`),
-    APP_URL && `\n${APP_URL}`,
-  ].filter((l) => typeof l === 'string');
-  try { await tg.send(lines.join('\n')); state.lastReminder = today; } catch (e) { console.warn('reminder', e.message); }
+  await notify({
+    title: '☀️ Dobro jutro! Daily job check',
+    message: [
+      `📊 Last 24h: ${last24.length} new jobs (${last24.filter((j) => j.it).length} IT) · ${merged.length} total`,
+      ...last24.filter((j) => j.it).slice(0, 3).map((j) => `• ${j.title}`),
+      '',
+      '🔒 Student servis Osijek ads need your AAI login. Tap a button to check them.',
+      '↪️ Found a good post? Share it to your "-add" topic in the ntfy app.',
+    ].join('\n'),
+    click: APP_URL,
+    tags: ['sunny'],
+    actions: [
+      { action: 'view', label: 'Student servis', url: 'https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/' },
+      { action: 'view', label: 'Facebook', url: 'https://www.facebook.com/pages/Studentski-servis-Osijek-Studentski-centar-u-Osijeku/138315679674425' },
+      ...appLink,
+    ],
+  });
+  state.lastReminder = today;
 }
 
 // 5. save
