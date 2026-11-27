@@ -72,12 +72,18 @@ export async function mojPosao() {
 
 // LinkedIn public (guest) job search — no login
 export async function linkedin() {
-  // OR-combined keywords → 4 requests instead of 12 (LinkedIn rate-limits shared CI IPs hard)
+  // LinkedIn rate-limits shared CI IPs hard → run at most every 2 h, 9 single-keyword searches, 4 s apart.
+  const META = 'data/linkedin-meta.json';
+  let meta = {};
+  try { meta = JSON.parse(fs.readFileSync(META, 'utf8')); } catch {}
+  if (Date.now() - new Date(meta.lastRun || 0) < 2 * 36e5) { console.log('linkedin: skipped (runs every 2h)'); return []; }
+  fs.mkdirSync('data', { recursive: true });
+  fs.writeFileSync(META, JSON.stringify({ lastRun: new Date().toISOString() }));
   const queries = [
-    { k: 'student OR intern OR praksa OR junior OR praktikant', loc: 'Osijek, Osijek-Baranja, Croatia', market: 'hr' },
-    { k: 'student OR junior OR intern', loc: 'Croatia', remote: true, market: 'hr' },
-    { k: 'junior developer OR software engineer intern OR junior software engineer', loc: 'European Union', remote: true, market: 'intl' },
-    { k: 'junior developer OR software intern', loc: 'United Kingdom', remote: true, market: 'intl' },
+    ...['student', 'praksa', 'junior'].map((k) => ({ k, loc: 'Osijek, Osijek-Baranja, Croatia', market: 'hr' })),
+    ...['student', 'junior'].map((k) => ({ k, loc: 'Croatia', remote: true, market: 'hr' })),
+    ...['junior developer', 'software engineer intern'].map((k) => ({ k, loc: 'European Union', remote: true, market: 'intl' })),
+    ...['junior developer', 'software intern'].map((k) => ({ k, loc: 'United Kingdom', remote: true, market: 'intl' })),
   ];
   const jobs = [];
   for (const q of queries) {
