@@ -1,58 +1,58 @@
 {
- "updated": "2026-11-27T23:22:37.580Z",
+ "updated": "2026-11-27T23:24:50.288Z",
  "status": {
   "remotive.com": {
    "ok": true,
    "raw": 17,
-   "ms": 234,
+   "ms": 228,
    "kept": 0
   },
   "arbeitnow.com": {
    "ok": true,
    "raw": 15,
-   "ms": 390,
+   "ms": 355,
    "kept": 0
-  },
-  "himalayas.app": {
-   "ok": true,
-   "raw": 100,
-   "ms": 455,
-   "kept": 3
   },
   "weworkremotely.com": {
    "ok": true,
    "raw": 25,
-   "ms": 579,
+   "ms": 638,
    "kept": 1
   },
   "jobicy.com": {
    "ok": true,
    "raw": 100,
-   "ms": 652,
+   "ms": 695,
    "kept": 1
+  },
+  "himalayas.app": {
+   "ok": true,
+   "raw": 100,
+   "ms": 777,
+   "kept": 5
+  },
+  "remoteok.com": {
+   "ok": true,
+   "raw": 100,
+   "ms": 1268,
+   "kept": 0
   },
   "moj-posao.net": {
    "ok": false,
    "error": "403 https://www.moj-posao.net/Pretraga-Poslova/?keyword=student",
    "kept": 0
   },
-  "remoteok.com": {
-   "ok": true,
-   "raw": 100,
-   "ms": 1092,
-   "kept": 0
-  },
   "studentski-poslovi.hr": {
    "ok": true,
    "raw": 28,
-   "ms": 4161,
+   "ms": 4425,
    "kept": 12
   },
   "linkedin.com": {
    "ok": true,
-   "raw": 0,
-   "ms": 44172,
-   "kept": 0
+   "raw": 22,
+   "ms": 108493,
+   "kept": 2
   },
   "manual": {
    "ok": true,
@@ -61,6 +61,53 @@
   }
  },
  "jobs": [
+  {
+   "market": "intl",
+   "remote": true,
+   "id": "hm-https://himalayas.app/companies/usa-today/jobs/sales-associate-sales-development",
+   "title": "Sales Associate – (Sales Development)",
+   "company": "USA TODAY",
+   "location": "United States",
+   "url": "https://himalayas.app/companies/usa-today/jobs/sales-associate-sales-development?utm_source=api",
+   "posted": "2026-11-27T23:14:09.000Z",
+   "tags": [
+    "Sales-Associate",
+    "Sales-Development-Representative",
+    "Business-Development-Representative",
+    "Sales-Support-Specialist",
+    "Entry-level"
+   ],
+   "source": "himalayas.app",
+   "it": true,
+   "osijek": false,
+   "region": "english",
+   "score": 74,
+   "firstSeen": "2026-11-27T23:24:50.288Z",
+   "lastSeen": "2026-11-27T23:24:50.288Z"
+  },
+  {
+   "market": "intl",
+   "remote": true,
+   "id": "hm-https://himalayas.app/companies/argonne-national-laboratory/jobs/professional-career-intern-lcf-adan-nickolas-11-25-26",
+   "title": "Professional Career Intern - LCF - Adan, Nickolas - 11.25.26.",
+   "company": "Argonne National Laboratory",
+   "location": "United States",
+   "url": "https://himalayas.app/companies/argonne-national-laboratory/jobs/professional-career-intern-lcf-adan-nickolas-11-25-26?utm_source=api",
+   "posted": "2026-11-27T23:07:41.000Z",
+   "tags": [
+    "Intern",
+    "Education-Program-Coordinator",
+    "Workforce-Development-Specialist",
+    "Entry-level"
+   ],
+   "source": "himalayas.app",
+   "it": true,
+   "osijek": false,
+   "region": "english",
+   "score": 74,
+   "firstSeen": "2026-11-27T23:24:50.288Z",
+   "lastSeen": "2026-11-27T23:24:50.288Z"
+  },
   {
    "market": "intl",
    "remote": true,
@@ -81,7 +128,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:59:08.960Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "market": "intl",
@@ -105,7 +152,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:59:08.960Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "market": "intl",
@@ -129,7 +176,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T23:21:23.473Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "market": "intl",
@@ -175,7 +222,7 @@
    "region": "open",
    "score": 71,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-90051",
@@ -194,7 +241,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-90113",
@@ -213,7 +260,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-90093",
@@ -232,7 +279,7 @@
    "region": "croatia",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-90000",
@@ -251,7 +298,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89995",
@@ -270,7 +317,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89951",
@@ -289,7 +336,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89914",
@@ -308,7 +355,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89890",
@@ -327,7 +374,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89875",
@@ -346,7 +393,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89855",
@@ -365,7 +412,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89790",
@@ -384,7 +431,7 @@
    "region": "croatia",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "market": "intl",
@@ -402,7 +449,7 @@
    "region": "open",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "li-4483573783",
@@ -419,7 +466,25 @@
    "region": "croatia",
    "score": 57,
    "firstSeen": "2026-11-27T22:51:56.071Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
+  },
+  {
+   "id": "li-4486525021",
+   "title": "Working Student - Commercial",
+   "company": "Siemens Energy",
+   "location": "Remote · Zagreb, Zagreb, Croatia",
+   "remote": true,
+   "url": "https://hr.linkedin.com/jobs/view/working-student-commercial-at-siemens-energy-4486525021",
+   "posted": "2026-11-26T00:00:00.000Z",
+   "source": "linkedin.com",
+   "market": "hr",
+   "description": "A Snapshot of Your DayAs a Working Student - Commercial in the Executive Office at Siemens Energy in Zagreb, you will play a vital role in supporting our finance and administrative processes. Your day-to-day activities will involve managing invoices received through various channels, ensuring their accuracy, and maintaining supplier information. You will collaborate closely with team members, banks, and our insurance broker, contributing to the smooth operation of our financial documentation and",
+   "it": false,
+   "osijek": false,
+   "region": "croatia",
+   "score": 52,
+   "firstSeen": "2026-11-27T23:24:50.288Z",
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   },
   {
    "id": "sp-89076",
@@ -438,7 +503,7 @@
    "region": "croatia",
    "score": 40,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:22:37.580Z"
+   "lastSeen": "2026-11-27T23:24:50.288Z"
   }
  ]
 }
