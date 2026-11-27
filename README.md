@@ -2,7 +2,7 @@
 
 **Automated job radar for students in Osijek, Croatia.** Every 30 minutes it scrapes 9 job sources, filters them with location and seniority rules, ranks IT roles first, publishes a mobile-first web app and pushes new jobs to my phone.
 
-**[Live app →](https://najaci.github.io/student-job-finder/)**
+**[Live app →](https://patrick-ivesic.github.io/student-job-finder/)**
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
