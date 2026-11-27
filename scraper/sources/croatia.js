@@ -72,17 +72,22 @@ export async function mojPosao() {
 
 // LinkedIn public (guest) job search — no login
 export async function linkedin() {
+  // OR-combined keywords → 4 requests instead of 12 (LinkedIn rate-limits shared CI IPs hard)
   const queries = [
-    ...['student', 'intern', 'praksa', 'junior'].map((k) => ({ k, loc: 'Osijek, Osijek-Baranja, Croatia', market: 'hr' })),
-    ...['student', 'junior', 'intern'].map((k) => ({ k, loc: 'Croatia', remote: true, market: 'hr' })),
-    ...['junior developer', 'software engineer intern', 'junior software engineer'].map((k) => ({ k, loc: 'European Union', remote: true, market: 'intl' })),
-    ...['junior developer', 'software intern'].map((k) => ({ k, loc: 'United Kingdom', remote: true, market: 'intl' })),
+    { k: 'student OR intern OR praksa OR junior OR praktikant', loc: 'Osijek, Osijek-Baranja, Croatia', market: 'hr' },
+    { k: 'student OR junior OR intern', loc: 'Croatia', remote: true, market: 'hr' },
+    { k: 'junior developer OR software engineer intern OR junior software engineer', loc: 'European Union', remote: true, market: 'intl' },
+    { k: 'junior developer OR software intern', loc: 'United Kingdom', remote: true, market: 'intl' },
   ];
   const jobs = [];
   for (const q of queries) {
     const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(q.k)}&location=${encodeURIComponent(q.loc)}${q.remote ? '&f_WT=2' : ''}&f_TPR=r1209600&start=0`;
     let html;
-    try { html = await get(url); } catch (e) { console.warn('linkedin', q.k, e.message); continue; }
+    try { html = await get(url); } catch (e) {
+      if (!/429/.test(e.message)) { console.warn('linkedin', q.k, e.message); continue; }
+      await sleep(15000);                                   // one polite retry after a 429
+      try { html = await get(url); } catch (e2) { console.warn('linkedin', q.k, e2.message); continue; }
+    }
     const $ = cheerio.load(html);
     $('li').each((_, el) => {
       const c = $(el);
@@ -101,7 +106,7 @@ export async function linkedin() {
         market: q.market,
       });
     });
-    await sleep(1500);
+    await sleep(4000);
   }
   return verifyWorkMode(jobs);
 }
