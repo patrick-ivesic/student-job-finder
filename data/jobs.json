@@ -1,41 +1,41 @@
 {
- "updated": "2026-11-27T22:51:56.071Z",
+ "updated": "2026-11-27T22:53:36.131Z",
  "status": {
   "remotive.com": {
    "ok": true,
    "raw": 17,
-   "ms": 268,
+   "ms": 221,
    "kept": 0
   },
   "arbeitnow.com": {
    "ok": true,
    "raw": 15,
-   "ms": 448,
+   "ms": 339,
    "kept": 0
-  },
-  "himalayas.app": {
-   "ok": true,
-   "raw": 100,
-   "ms": 651,
-   "kept": 1
-  },
-  "weworkremotely.com": {
-   "ok": true,
-   "raw": 25,
-   "ms": 717,
-   "kept": 1
   },
   "jobicy.com": {
    "ok": true,
    "raw": 100,
-   "ms": 725,
+   "ms": 462,
    "kept": 1
   },
   "remoteok.com": {
    "ok": true,
    "raw": 100,
-   "ms": 944,
+   "ms": 543,
    "kept": 0
+  },
+  "himalayas.app": {
+   "ok": true,
+   "raw": 100,
+   "ms": 545,
+   "kept": 1
+  },
+  "weworkremotely.com": {
+   "ok": true,
+   "raw": 25,
+   "ms": 765,
+   "kept": 1
   },
   "moj-posao.net": {
    "ok": false,
@@ -45,13 +45,13 @@
   "studentski-poslovi.hr": {
    "ok": true,
    "raw": 13,
-   "ms": 2793,
+   "ms": 2351,
    "kept": 12
   },
   "linkedin.com": {
    "ok": true,
-   "raw": 30,
-   "ms": 7689,
+   "raw": 89,
+   "ms": 17867,
    "kept": 18
   }
  },
@@ -71,7 +71,7 @@
    "region": "croatia",
    "score": 100,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:50:23.470Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4484536891",
@@ -88,7 +88,7 @@
    "region": "croatia",
    "score": 96,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:50:23.470Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4492159403",
@@ -147,7 +147,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4495315183",
@@ -219,7 +219,7 @@
    "region": "open",
    "score": 71,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4494392137",
@@ -236,7 +236,7 @@
    "region": "english",
    "score": 70,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4494748503",
@@ -253,7 +253,7 @@
    "region": "english",
    "score": 70,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4494023072",
@@ -270,7 +270,7 @@
    "region": "english",
    "score": 69,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-90051",
@@ -289,7 +289,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-90113",
@@ -308,7 +308,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-90093",
@@ -327,7 +327,7 @@
    "region": "croatia",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4468266874",
@@ -344,7 +344,7 @@
    "region": "english",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4466870989",
@@ -361,7 +361,7 @@
    "region": "english",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4492865620",
@@ -397,7 +397,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-89995",
@@ -416,7 +416,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4492528062",
@@ -452,7 +452,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-89914",
@@ -471,7 +471,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4461543499",
@@ -522,7 +522,7 @@
    "region": "english",
    "score": 63,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4491126724",
@@ -539,7 +539,7 @@
    "region": "english",
    "score": 63,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4491406322",
@@ -573,7 +573,7 @@
    "region": "english",
    "score": 62,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-89890",
@@ -592,7 +592,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-89875",
@@ -611,7 +611,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-89855",
@@ -630,7 +630,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4447127329",
@@ -666,7 +666,7 @@
    "region": "croatia",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4473185042",
@@ -701,7 +701,7 @@
    "region": "open",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4483573783",
@@ -718,7 +718,24 @@
    "region": "croatia",
    "score": 57,
    "firstSeen": "2026-11-27T22:51:56.071Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
+  },
+  {
+   "id": "li-4493891530",
+   "title": "Junior Arhitekt",
+   "company": "TENET Arhitektura",
+   "location": "Remote · Zagreb, Croatia",
+   "remote": true,
+   "url": "https://hr.linkedin.com/jobs/view/junior-arhitekt-at-tenet-arhitektura-4493891530",
+   "posted": "2026-11-27T00:00:00.000Z",
+   "source": "linkedin.com",
+   "market": "hr",
+   "it": false,
+   "osijek": false,
+   "region": "croatia",
+   "score": 53,
+   "firstSeen": "2026-11-27T22:50:23.470Z",
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4494202162",
@@ -755,23 +772,6 @@
    "lastSeen": "2026-11-27T22:51:56.071Z"
   },
   {
-   "id": "li-4493891530",
-   "title": "Junior Arhitekt",
-   "company": "TENET Arhitektura",
-   "location": "Remote · Zagreb, Croatia",
-   "remote": true,
-   "url": "https://hr.linkedin.com/jobs/view/junior-arhitekt-at-tenet-arhitektura-4493891530",
-   "posted": "2026-11-27T00:00:00.000Z",
-   "source": "linkedin.com",
-   "market": "hr",
-   "it": false,
-   "osijek": false,
-   "region": "croatia",
-   "score": 53,
-   "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:50:23.470Z"
-  },
-  {
    "id": "li-4486525021",
    "title": "Working Student - Commercial",
    "company": "Siemens Energy",
@@ -786,7 +786,7 @@
    "region": "croatia",
    "score": 52,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4486508513",
@@ -803,7 +803,24 @@
    "region": "croatia",
    "score": 52,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
+  },
+  {
+   "id": "li-4493427404",
+   "title": "Studentski posao u JYSKu",
+   "company": "JYSK",
+   "location": "Remote · Zagreb, Zagreb, Croatia",
+   "remote": true,
+   "url": "https://hr.linkedin.com/jobs/view/studentski-posao-u-jysku-at-jysk-4493427404",
+   "posted": "2026-11-25T00:00:00.000Z",
+   "source": "linkedin.com",
+   "market": "hr",
+   "it": false,
+   "osijek": false,
+   "region": "croatia",
+   "score": 51,
+   "firstSeen": "2026-11-27T22:50:23.470Z",
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4494478582",
@@ -823,23 +840,6 @@
    "lastSeen": "2026-11-27T22:51:56.071Z"
   },
   {
-   "id": "li-4493427404",
-   "title": "Studentski posao u JYSKu",
-   "company": "JYSK",
-   "location": "Remote · Zagreb, Zagreb, Croatia",
-   "remote": true,
-   "url": "https://hr.linkedin.com/jobs/view/studentski-posao-u-jysku-at-jysk-4493427404",
-   "posted": "2026-11-25T00:00:00.000Z",
-   "source": "linkedin.com",
-   "market": "hr",
-   "it": false,
-   "osijek": false,
-   "region": "croatia",
-   "score": 51,
-   "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:50:23.470Z"
-  },
-  {
    "id": "li-4494164976",
    "title": "Policy, Access And Communications Department Trainee",
    "company": "Roche",
@@ -854,7 +854,7 @@
    "region": "croatia",
    "score": 50,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4489782609",
@@ -871,7 +871,7 @@
    "region": "croatia",
    "score": 46,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "li-4492182699",
@@ -888,7 +888,7 @@
    "region": "croatia",
    "score": 45,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:50:23.470Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   },
   {
    "id": "sp-89076",
@@ -907,7 +907,7 @@
    "region": "croatia",
    "score": 40,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T22:51:56.071Z"
+   "lastSeen": "2026-11-27T22:53:36.131Z"
   }
  ]
 }
