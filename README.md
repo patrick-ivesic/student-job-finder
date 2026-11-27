@@ -1,31 +1,68 @@
 # Student Job Finder
 
-Scrapes student jobs every 30 minutes and pushes new ones to your phone via [ntfy](https://ntfy.sh). Web app (PWA) works on phone & desktop.
+**Automated job radar for students in Osijek, Croatia.** Every 30 minutes it scrapes 9 job sources, filters them with location and seniority rules, ranks IT roles first, publishes a mobile-first web app and pushes new jobs to my phone.
 
-**Rules:** on-site jobs → only **Osijek**. Remote jobs → anywhere. Croatian sources keep all student jobs; international sources keep only **entry-level IT** jobs that are worldwide/EU or English-speaking markets. IT jobs rank first.
+**[Live app →](https://najaci.github.io/student-job-finder/)**
 
-## Sources
-| Croatia | International remote (IT only) |
-|---|---|
-| studentski-poslovi.hr (Osijek + rad od kuće) | Remotive, RemoteOK, Arbeitnow |
-| moj-posao.net (student/praksa/junior) | Himalayas, Jobicy, WeWorkRemotely |
-| LinkedIn public search (Osijek, remote HR, EU/UK remote IT) | |
-| **Manual paste-in** — share any FB/Instagram post to your `<topic>-add` ntfy topic | |
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
+![Cost](https://img.shields.io/badge/hosting-%240-brightgreen)
 
-## How it runs
-GitHub Actions (`.github/workflows/scrape.yml`) → `npm run scrape` → `data/jobs.json` committed → `site/` deployed to GitHub Pages.
+## Why
+Student jobs in Osijek are scattered across job boards, LinkedIn and Facebook groups, and the good ones go fast. I wanted one list, filtered to what I can actually take, with a ping the moment something new appears.
 
-## Notifications (ntfy)
-- The private topic name is stored in the `NTFY_TOPIC` repo secret (never in the public site/data).
-- Phone: install the **ntfy** app → subscribe to the topic. You get a push for every new job + a daily 09:00 reminder to check Student servis Osijek (AAI-login-only ads).
-- Paste-in: also subscribe to `<topic>-add`; share a post/link to it (Android share sheet, or type in the app) → it's added to the job list on the next run.
+## Features
+- **9 sources:** studentski-poslovi.hr, moj-posao.net, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Himalayas, Jobicy, WeWorkRemotely
+- **Rule engine:** on-site jobs must be in Osijek; remote jobs can be anywhere; international jobs must be entry-level IT in an open or English-speaking market
+- **Work-mode check:** reads each LinkedIn posting and rejects "remote" jobs that are actually hybrid or in-office
+- **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources
+- **Push notifications** via [ntfy](https://ntfy.sh), plus a daily 09:00 summary
+- **Paste-in:** share a Facebook/Instagram post to a private topic and it becomes a job card
+- **PWA:** installable on Android/iOS, works offline, search and filters, saved/applied tracking per device
 
-## Local dev
+## How it works
+```mermaid
+flowchart LR
+  A[GitHub Actions<br/>cron every 30 min] --> B[Scrapers<br/>HTML + JSON APIs + RSS]
+  B --> C[Classifier<br/>location · work mode · IT · seniority]
+  C --> D[Merge + dedupe<br/>data/jobs.json]
+  D --> E[Commit to repo]
+  D --> F[Deploy to GitHub Pages]
+  D --> G[ntfy push<br/>new jobs only]
+  F --> H[PWA on phone + desktop]
 ```
+No server and no database: GitHub Actions is the scheduler, the repo is the datastore, GitHub Pages is the host.
+
+## Tech
+| Part | Stack |
+|---|---|
+| Scraping | Node.js 22, native `fetch`, [cheerio](https://cheerio.js.org) |
+| Classification | Regex rule engine with Croatian + English keywords ([classify.js](scraper/classify.js)) |
+| Automation | GitHub Actions (cron, commit, Pages deploy) |
+| Frontend | Vanilla JS PWA, service worker, `localStorage`, light/dark theme |
+| Notifications | ntfy.sh JSON publish API |
+
+## Project structure
+```
+scraper/
+  index.js          orchestration: scrape → classify → merge → notify → save
+  classify.js       location / remote / IT / entry-level rules and scoring
+  ntfy.js           push notifications + paste-in inbox
+  sources/          one module per group of job sites
+site/               the PWA (index.html, app.js, styles.css, sw.js)
+data/               jobs.json + scraper state, committed by the bot
+.github/workflows/  scrape.yml
+```
+
+## Run locally
+```bash
 npm install
-npm run scrape -- --dry   # scrape without notifications / state
+npm run scrape -- --dry   # scrape once, no notifications
 npm run dev               # http://localhost:5173
 ```
 
-## Install on phone
-Open the GitHub Pages URL → browser menu → **Add to Home screen**.
+## What I learned
+- Scrapers break and get rate-limited: every source is isolated, failures show in the app, and LinkedIn runs at most every 2 hours with cached verdicts
+- Labels on job sites are not reliable, so the posting text is the source of truth
+- A free, serverless setup is enough for a real, always-on product
