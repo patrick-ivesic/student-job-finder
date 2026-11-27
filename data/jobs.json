@@ -1,58 +1,57 @@
 {
- "updated": "2026-11-27T23:08:31.392Z",
+ "updated": "2026-11-27T23:21:23.473Z",
  "status": {
   "remotive.com": {
    "ok": true,
    "raw": 17,
-   "ms": 138,
+   "ms": 168,
    "kept": 0
   },
   "arbeitnow.com": {
    "ok": true,
    "raw": 15,
-   "ms": 182,
+   "ms": 346,
    "kept": 0
   },
   "himalayas.app": {
    "ok": true,
    "raw": 100,
-   "ms": 260,
-   "kept": 2
-  },
-  "jobicy.com": {
-   "ok": true,
-   "raw": 100,
-   "ms": 362,
-   "kept": 1
+   "ms": 408,
+   "kept": 3
   },
   "weworkremotely.com": {
    "ok": true,
    "raw": 25,
-   "ms": 493,
+   "ms": 456,
+   "kept": 1
+  },
+  "jobicy.com": {
+   "ok": true,
+   "raw": 100,
+   "ms": 511,
    "kept": 1
   },
   "remoteok.com": {
    "ok": true,
    "raw": 100,
-   "ms": 1106,
+   "ms": 553,
+   "kept": 0
+  },
+  "moj-posao.net": {
+   "ok": false,
+   "error": "403 https://www.moj-posao.net/Pretraga-Poslova/?keyword=student",
    "kept": 0
   },
   "studentski-poslovi.hr": {
    "ok": true,
    "raw": 28,
-   "ms": 4105,
+   "ms": 3912,
    "kept": 12
   },
   "linkedin.com": {
    "ok": true,
-   "raw": 41,
-   "ms": 9559,
-   "kept": 1
-  },
-  "moj-posao.net": {
-   "ok": true,
-   "raw": 305,
-   "ms": 13082,
+   "raw": 0,
+   "ms": 4476,
    "kept": 0
   },
   "manual": {
@@ -82,7 +81,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:59:08.960Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "market": "intl",
@@ -106,7 +105,31 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T22:59:08.960Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
+  },
+  {
+   "market": "intl",
+   "remote": true,
+   "id": "hm-https://himalayas.app/companies/opensesame/jobs/sales-internship-summer-2027",
+   "title": "Sales Internship - Summer 2027",
+   "company": "OpenSesame",
+   "location": "United States",
+   "url": "https://himalayas.app/companies/opensesame/jobs/sales-internship-summer-2027?utm_source=api",
+   "posted": "2026-11-27T22:47:43.000Z",
+   "tags": [
+    "Sales",
+    "Sales-Development-Representative",
+    "Business-Development",
+    "Account-Executive",
+    "Entry-level"
+   ],
+   "source": "himalayas.app",
+   "it": true,
+   "osijek": false,
+   "region": "english",
+   "score": 74,
+   "firstSeen": "2026-11-27T23:21:23.473Z",
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "market": "intl",
@@ -152,7 +175,7 @@
    "region": "open",
    "score": 71,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-90051",
@@ -171,7 +194,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-90113",
@@ -190,7 +213,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-90093",
@@ -209,7 +232,7 @@
    "region": "croatia",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-90000",
@@ -228,7 +251,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89995",
@@ -247,7 +270,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89951",
@@ -266,7 +289,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89914",
@@ -285,7 +308,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89890",
@@ -304,7 +327,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89875",
@@ -323,7 +346,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89855",
@@ -342,7 +365,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "sp-89790",
@@ -361,7 +384,7 @@
    "region": "croatia",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "market": "intl",
@@ -379,7 +402,7 @@
    "region": "open",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   },
   {
    "id": "li-4483573783",
@@ -415,7 +438,7 @@
    "region": "croatia",
    "score": 40,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-27T23:08:31.392Z"
+   "lastSeen": "2026-11-27T23:21:23.473Z"
   }
  ]
 }
