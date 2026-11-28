@@ -1,46 +1,46 @@
 {
- "updated": "2026-11-28T00:57:36.593Z",
+ "updated": "2026-11-28T01:01:11.568Z",
  "status": {
   "linkedin.com": {
    "ok": true,
    "raw": 0,
-   "ms": 8,
+   "ms": 5,
    "kept": 0
   },
   "remotive.com": {
    "ok": true,
    "raw": 17,
-   "ms": 212,
+   "ms": 248,
    "kept": 0
   },
   "arbeitnow.com": {
    "ok": true,
    "raw": 16,
-   "ms": 407,
+   "ms": 401,
    "kept": 0
-  },
-  "himalayas.app": {
-   "ok": true,
-   "raw": 100,
-   "ms": 508,
-   "kept": 2
   },
   "weworkremotely.com": {
    "ok": true,
    "raw": 25,
-   "ms": 542,
+   "ms": 569,
    "kept": 1
   },
   "jobicy.com": {
    "ok": true,
    "raw": 100,
-   "ms": 567,
+   "ms": 586,
    "kept": 1
+  },
+  "himalayas.app": {
+   "ok": true,
+   "raw": 100,
+   "ms": 668,
+   "kept": 2
   },
   "remoteok.com": {
    "ok": true,
    "raw": 100,
-   "ms": 944,
+   "ms": 802,
    "kept": 0
   },
   "moj-posao.net": {
@@ -51,7 +51,7 @@
   "studentski-poslovi.hr": {
    "ok": true,
    "raw": 28,
-   "ms": 4046,
+   "ms": 4175,
    "kept": 12
   },
   "manual": {
@@ -83,7 +83,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T23:24:50.288Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "market": "intl",
@@ -106,7 +106,7 @@
    "region": "english",
    "score": 74,
    "firstSeen": "2026-11-27T23:24:50.288Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "market": "intl",
@@ -222,7 +222,7 @@
    "region": "open",
    "score": 71,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-90051",
@@ -241,7 +241,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-90113",
@@ -260,7 +260,7 @@
    "region": "croatia",
    "score": 68,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-90093",
@@ -279,7 +279,7 @@
    "region": "croatia",
    "score": 67,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-90000",
@@ -298,7 +298,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89995",
@@ -317,7 +317,7 @@
    "region": "croatia",
    "score": 65,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89951",
@@ -336,7 +336,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89914",
@@ -355,7 +355,7 @@
    "region": "croatia",
    "score": 64,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89890",
@@ -374,7 +374,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89875",
@@ -393,7 +393,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89855",
@@ -412,7 +412,7 @@
    "region": "croatia",
    "score": 61,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "sp-89790",
@@ -431,7 +431,7 @@
    "region": "croatia",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "market": "intl",
@@ -449,7 +449,7 @@
    "region": "open",
    "score": 60,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   },
   {
    "id": "li-4483573783",
@@ -503,7 +503,7 @@
    "region": "croatia",
    "score": 40,
    "firstSeen": "2026-11-27T22:50:23.470Z",
-   "lastSeen": "2026-11-28T00:57:36.593Z"
+   "lastSeen": "2026-11-28T01:01:11.568Z"
   }
  ]
 }
