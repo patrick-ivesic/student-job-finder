@@ -29,7 +29,7 @@ const adapters = {
       remote: !!j.telecommuting, posted: iso(j.published_on || j.created_at), tags: [j.employment_type || '', j.experience || ''] }));
   },
   async teamtailor(c) {
-    const $ = cheerio.load(await get(`https://${c.slug}.teamtailor.com/jobs.rss`), { xmlMode: true });
+    const $ = cheerio.load(await get(`https://${c.host || `${c.slug}.teamtailor.com`}/jobs.rss`), { xmlMode: true });
     return $('item').map((_, el) => {
       const i = $(el);
       const xml = $.xml(el);
@@ -39,6 +39,27 @@ const adapters = {
         location: [city, remote && 'Remote'].filter(Boolean).join(' · '), remote, posted: iso(i.find('pubDate').text()),
         description: stripHtml(i.find('description').text()) });
     }).get();
+  },
+  // TalentLyft (Span, Ericsson Nikola Tesla, Barrage…): undocumented but public HTML fragment; needs the XHR header
+  async talentlyft(c) {
+    const base = `https://${c.slug}.talentlyft.com`;
+    const html = await get(`${base}/JobList?layoutId=Jobs-1&websiteUrl=${base}&themeId=${c.themeId || 2}&language=${c.lang || 'en'}&subdomain=${c.slug}&page=1&pageSize=200&contains=`,
+      { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+    const $ = cheerio.load(html);
+    return $('a.jobs__box').map((_, a) => {
+      const el = $(a);
+      const location = clean(el.find('.jobs__box__text').text());
+      return job(c, { id: el.attr('data-job-id'), title: clean(el.find('h3').text()), url: el.attr('href'),
+        location, remote: /remote/i.test(location) && !/hybrid/i.test(location) });
+    }).get();
+  },
+  // Workday (Infobip): POST search API; searchText narrows to Osijek, locations come back as "4 Locations"
+  async workday(c) {
+    const { jobPostings = [] } = await get(`https://${c.host}/wday/cxs/${c.tenant}/${c.site}/jobs`,
+      { json: true, method: 'POST', body: { appliedFacets: {}, limit: 20, offset: 0, searchText: c.search || 'Osijek' } });
+    return jobPostings.map((j) => job(c, { id: j.bulletFields?.[0] || j.externalPath, title: j.title,
+      url: `https://${c.host}/en-US/${c.site}${j.externalPath}`,
+      location: `${c.search || 'Osijek'} (${j.locationsText}, ${j.remoteType || 'Onsite'})`, remote: j.remoteType === 'Remote' }));
   },
   async recruitee(c) {
     const { offers } = await get(`https://${c.slug}.recruitee.com/api/offers/`, { json: true });
@@ -59,7 +80,7 @@ const adapters = {
     }).get();
   },
   async smartrecruiters(c) {
-    const { content } = await get(`https://api.smartrecruiters.com/v1/companies/${c.slug}/postings?limit=100`, { json: true });
+    const { content } = await get(`https://api.smartrecruiters.com/v1/companies/${c.slug}/postings?limit=100${c.query || ''}`, { json: true });
     return content.map((j) => job(c, { id: j.id, title: j.name, url: `https://jobs.smartrecruiters.com/${c.slug}/${j.id}`,
       location: [j.location?.city, j.location?.country?.toUpperCase(), j.location?.remote && 'Remote'].filter(Boolean).join(', '),
       remote: !!j.location?.remote, posted: iso(j.releasedDate), tags: [j.experienceLevel?.label || '', j.typeOfEmployment?.label || ''] }));

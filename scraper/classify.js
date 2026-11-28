@@ -5,7 +5,7 @@
 
 const norm = (s = '') => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
-const IT_RE = /\b(software|developer|develop(ment)?|programer|programmer|programiran|software engineer|support engineer|data engineer|qa engineer|test engineer|frontend|front-end|backend|back-end|full[- ]?stack|web|mobile|android|ios|flutter|react|angular|vue|node|javascript|typescript|python|java|kotlin|swift|c\+\+|c#|\.net|php|golang|rust|sql|data|machine learning|\bml\b|\bai\b|devops|cloud|cyber|security|qa|tester|testiranj|test automation|embedded|ugradbeni|it support|helpdesk|sysadmin|sistem ?admin|network|mrez|ux|ui|game dev|unity|unreal|informati|racunal|computer|tech|sap|erp|business intelligence)\b/;
+const IT_RE = /\b(software|developer\w*|develop(ment)?|programer\w*|programmer|programiran\w*|programsk\w*|razvoj softvera|software engineer|support engineer|data engineer|qa engineer|test engineer|frontend|front-end|backend|back-end|full[- ]?stack|web|mobile|android|ios|flutter|react|angular|vue|node|javascript|typescript|python|java|kotlin|swift|c\+\+|c#|\.net|php|golang|rust|sql|data|machine learning|\bml\b|\bai\b|devops|cloud|cyber|security|qa|tester|testiranj|test automation|embedded|ugradbeni|it support|helpdesk|sysadmin|sistem ?admin|network|mrez|ux|ui|game dev|unity|unreal|informati|racunal|computer|tech|sap|erp|business intelligence)\b/;
 const ENTRY_RE = /\b(intern(ship)?s?|junior|jr\.?|student(ski|ica|i|a)?|trainee|graduate|entry[- ]level|praksa|praktikant|pripravni(k|ca)|apprentice|working student|werkstudent|part[- ]time|honorarn|pola radnog)\b/;
 const REMOTE_RE = /\b(remote|rad od kuce|od kuce|online|work from home|wfh|na daljinu|anywhere|telecommut|distributed)\b/;
 const HYBRID_RE = /\b(hybrid|hibrid)/;

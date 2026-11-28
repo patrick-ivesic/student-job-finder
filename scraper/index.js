@@ -15,7 +15,7 @@ const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8'))
 const key = (j) => `${j.title}|${j.company}`.toLowerCase().replace(/[^a-z0-9|]/g, '');
 
 const sources = {
-  'studentski-poslovi.hr': hr.studentskiPoslovi, 'moj-posao.net': hr.mojPosao, 'linkedin.com': hr.linkedin,
+  'studentski-poslovi.hr': hr.studentskiPoslovi, 'linkedin.com': hr.linkedin,
   'remotive.com': intl.remotive, 'remoteok.com': intl.remoteOk, 'arbeitnow.com': intl.arbeitnow,
   'himalayas.app': intl.himalayas, 'jobicy.com': intl.jobicy, 'weworkremotely.com': intl.weWorkRemotely,
   [COMPANY_SOURCE]: companies,

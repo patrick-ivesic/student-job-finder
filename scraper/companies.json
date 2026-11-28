@@ -1,0 +1,12 @@
+[
+  { "name": "Mono", "ats": "smartrecruiters", "slug": "MonoSoftware" },
+  { "name": "Endava", "ats": "smartrecruiters", "slug": "Endava", "query": "&country=hr" },
+  { "name": "Span", "ats": "talentlyft", "slug": "span", "themeId": 2, "lang": "en" },
+  { "name": "Ericsson Nikola Tesla", "ats": "talentlyft", "slug": "ericsson-nikola-tesla", "themeId": 2, "lang": "en" },
+  { "name": "Barrage", "ats": "talentlyft", "slug": "barrage", "themeId": 2, "lang": "en" },
+  { "name": "Factory", "ats": "talentlyft", "slug": "factory", "themeId": 2, "lang": "hr" },
+  { "name": "Bornfight", "ats": "talentlyft", "slug": "bornfight", "themeId": 2, "lang": "en" },
+  { "name": "Spyrosoft", "ats": "teamtailor", "slug": "spyrosoft", "host": "careers.spyro-soft.com" },
+  { "name": "Enea", "ats": "teamtailor", "slug": "enea", "host": "careers.enea.com" },
+  { "name": "Infobip", "ats": "workday", "slug": "infobip", "host": "infobip.wd3.myworkdayjobs.com", "tenant": "infobip", "site": "InfobipCareers", "search": "Osijek" }
+]

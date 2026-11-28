@@ -13,7 +13,7 @@
 Student jobs in Osijek are scattered across job boards, LinkedIn and Facebook groups, and the good ones go fast. I wanted one list, filtered to what I can actually take, with a ping the moment something new appears.
 
 ## Features
-- **9 sources:** studentski-poslovi.hr, moj-posao.net, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Himalayas, Jobicy, WeWorkRemotely
+- **9 sources:** studentski-poslovi.hr, Osijek company career pages, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Himalayas, Jobicy, WeWorkRemotely
 - **Rule engine:** on-site jobs must be in Osijek; remote jobs can be anywhere; international jobs must be entry-level IT in an open or English-speaking market
 - **Work-mode check:** reads each LinkedIn posting and rejects "remote" jobs that are actually hybrid or in-office
 - **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources

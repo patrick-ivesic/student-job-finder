@@ -44,27 +44,6 @@ export async function studentskiPoslovi() {
   return jobs;
 }
 
-// moj-posao.net — the site ignores keyword params; only the "locations" filter works.
-// One request returns every Osijek listing; a card can hold several positions (one link + h3 each).
-export async function mojPosao() {
-  const $ = cheerio.load(await get('https://www.moj-posao.net/Pretraga-Poslova/?locations=Osijek'));
-  const jobs = [];
-  $('.job-card').each((_, el) => {
-    const c = $(el);
-    const company = c.find('img').attr('alt') || '';
-    const location = clean(c.find('.info__child:not(.info__end-date)').first().text());
-    const deadline = c.find('time').attr('datetime');
-    c.find('a[href^="/posao/"]').each((__, a) => {
-      const path = $(a).attr('href').split('?')[0];
-      const title = clean($(a).find('h3').text() || $(a).text());
-      if (!title) return;
-      jobs.push({ id: `mp-${path.split('/')[2]}`, title, company, location, deadline,
-        url: `https://www.moj-posao.net${path}`, source: 'moj-posao.net', market: 'hr' });
-    });
-  });
-  return jobs;
-}
-
 // LinkedIn public (guest) job search — no login
 export async function linkedin() {
   // LinkedIn rate-limits shared CI IPs hard → run at most every 2 h, 9 single-keyword searches, 4 s apart.

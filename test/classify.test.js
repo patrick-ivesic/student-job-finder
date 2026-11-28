@@ -34,7 +34,7 @@ test('international: only entry-level IT in open or English-speaking markets', (
 });
 
 test('IT detection', () => {
-  for (const t of ['C# developer', '.NET intern', 'SAP BI junior specijalist', 'Junior QA tester', 'Programer početnik'])
+  for (const t of ['C# developer', '.NET intern', 'SAP BI junior specijalist', 'Junior QA tester', 'Programer početnik', 'Studentska developerska praksa', 'Programerka (m/ž)'])
     assert.equal(hr(t, 'Osijek').it, true, t);
   for (const t of ['Konobar', 'Prodavač u trgovini', 'Spares Engineer'])
     assert.equal(hr(t, 'Osijek').it, false, t);
