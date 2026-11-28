@@ -37,7 +37,7 @@ export function classify(job) {
   let keep;
   if (!remote && !osijek) keep = false;                 // on-site outside Osijek
   else if (job.market === 'intl') keep = it && entry && !senior && region !== 'restricted';
-  else keep = (entry || job.studentSource) && !senior;
+  else keep = (entry || job.studentSource || job.allLevels) && !senior;   // allLevels: per-company opt-in (companies.json)
   if (job.source === 'manual') keep = true;             // manual paste-ins always kept
 
   let score = 0;

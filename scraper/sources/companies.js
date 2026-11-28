@@ -7,7 +7,7 @@ import { get, clean, stripHtml } from '../http.js';
 const iso = (d) => { const t = new Date(d); return isNaN(t) ? undefined : t.toISOString(); };
 const decode = (s = '') => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 export const SOURCE = 'company careers';
-const job = (c, j) => ({ company: c.name, source: SOURCE, market: 'hr', ...j, id: `co-${c.slug}-${j.id}` });
+const job = (c, j) => ({ company: c.name, source: SOURCE, market: 'hr', ...(c.allLevels && { allLevels: true }), ...j, id: `co-${c.slug}-${j.id}` });
 
 const adapters = {
   async greenhouse(c) {
@@ -60,6 +60,48 @@ const adapters = {
     return jobPostings.map((j) => job(c, { id: j.bulletFields?.[0] || j.externalPath, title: j.title,
       url: `https://${c.host}/en-US/${c.site}${j.externalPath}`,
       location: `${c.search || 'Osijek'} (${j.locationsText}, ${j.remoteType || 'Onsite'})`, remote: j.remoteType === 'Remote' }));
+  },
+  // --- plain HTML careers pages (no hiring platform) ---
+  // Odoo website (Gideon Brothers): job cards link to /jobs/<slug>-<id>, title in h3, location in the address block
+  async odoo(c) {
+    const $ = cheerio.load(await get(c.url));
+    return $('a[href*="/jobs/"]').filter((_, a) => $(a).find('h3').length).map((_, a) => {
+      const el = $(a);
+      const href = el.attr('href');
+      return job(c, { id: href.split('-').pop(), title: clean(el.find('h3').text()), url: new URL(href, c.url).href,
+        location: clean(el.find('address').text()) || c.location || '' });
+    }).get();
+  },
+  // Radancy/TalentBrew search page (Jabil): 15 results per page; pageUrl with {p} keeps the location filter
+  async radancy(c) {
+    const out = new Map();
+    for (let p = 1; p <= 5; p++) {
+      if (p > 1 && !c.pageUrl) break;
+      const $ = cheerio.load(await get(p === 1 ? c.url : c.pageUrl.replace('{p}', p)));   // page 1 has no param; later pages need pageUrl
+      const before = out.size;
+      $('#search-results-list li').each((_, li) => {
+        const a = $(li).find('a.search-results-list__job-link');
+        const id = a.attr('data-job-id');
+        if (!id || out.has(id)) return;
+        out.set(id, job(c, { id, title: clean(a.text()), url: new URL(a.attr('href'), c.url).href,
+          location: clean($(li).find('.job-location dd, .job-location').last().text()) || c.location || '' }));
+      });
+      if (out.size === before) break;
+    }
+    return [...out.values()];
+  },
+  // Simple page with the open positions as headings between two section titles (Lumen Spei)
+  async headings(c) {
+    const $ = cheerio.load(await get(c.url));
+    const titles = [];
+    let inside = false;
+    $('h2, h3').each((_, h) => {
+      const t = clean($(h).text());
+      if (h.tagName === 'h2') { inside = new RegExp(c.startHeading, 'i').test(t); return; }
+      if (inside && !new RegExp(c.stopHeading, 'i').test(t)) titles.push(t);
+      else if (inside) inside = false;
+    });
+    return titles.map((t) => job(c, { id: t.toLowerCase().replace(/[^a-z0-9]+/g, '-'), title: t, url: c.url, location: c.location }));
   },
   async recruitee(c) {
     const { offers } = await get(`https://${c.slug}.recruitee.com/api/offers/`, { json: true });
