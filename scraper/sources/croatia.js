@@ -44,29 +44,24 @@ export async function studentskiPoslovi() {
   return jobs;
 }
 
-// moj-posao.net — general board; keyword searches, filtered later by location/entry-level
+// moj-posao.net — the site ignores keyword params; only the "locations" filter works.
+// One request returns every Osijek listing; a card can hold several positions (one link + h3 each).
 export async function mojPosao() {
+  const $ = cheerio.load(await get('https://www.moj-posao.net/Pretraga-Poslova/?locations=Osijek'));
   const jobs = [];
-  for (const kw of ['student', 'studentski', 'praksa', 'junior', 'rad od kuće']) {
-    const $ = cheerio.load(await get(`https://www.moj-posao.net/Pretraga-Poslova/?keyword=${encodeURIComponent(kw)}`));
-    $('.job-card').each((_, el) => {
-      const c = $(el);
-      const href = c.find('a[href^="/posao/"]').attr('href');
-      if (!href) return;
-      const path = href.split('?')[0];
-      jobs.push({
-        id: `mp-${path.split('/')[2]}`,
-        title: clean(c.find('h3').first().text()),
-        company: c.find('img').attr('alt') || '',
-        location: clean(c.find('.info__child:not(.info__end-date)').first().text()),
-        url: `https://www.moj-posao.net${path}`,
-        deadline: c.find('time').attr('datetime'),
-        source: 'moj-posao.net',
-        market: 'hr',
-      });
+  $('.job-card').each((_, el) => {
+    const c = $(el);
+    const company = c.find('img').attr('alt') || '';
+    const location = clean(c.find('.info__child:not(.info__end-date)').first().text());
+    const deadline = c.find('time').attr('datetime');
+    c.find('a[href^="/posao/"]').each((__, a) => {
+      const path = $(a).attr('href').split('?')[0];
+      const title = clean($(a).find('h3').text() || $(a).text());
+      if (!title) return;
+      jobs.push({ id: `mp-${path.split('/')[2]}`, title, company, location, deadline,
+        url: `https://www.moj-posao.net${path}`, source: 'moj-posao.net', market: 'hr' });
     });
-    await sleep(800);
-  }
+  });
   return jobs;
 }
 
@@ -76,7 +71,7 @@ export async function linkedin() {
   const META = 'data/linkedin-meta.json';
   let meta = {};
   try { meta = JSON.parse(fs.readFileSync(META, 'utf8')); } catch {}
-  if (Date.now() - new Date(meta.lastRun || 0) < 2 * 36e5) { console.log('linkedin: skipped (runs every 2h)'); return []; }
+  if (Date.now() - new Date(meta.lastRun || 0) < 2 * 36e5) { console.log('linkedin: skipped (runs every 2h)'); return Object.assign([], { skipped: true }); }
   fs.mkdirSync('data', { recursive: true });
   fs.writeFileSync(META, JSON.stringify({ lastRun: new Date().toISOString() }));
   const queries = [

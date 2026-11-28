@@ -51,7 +51,7 @@ scraper/
   ntfy.js           push notifications + paste-in inbox
   sources/          one module per group of job sites
 site/               the PWA (index.html, app.js, styles.css, sw.js)
-data/               jobs.json + scraper state, committed by the bot
+data/               jobs.json + scraper state (stored on the `data` branch, one force-pushed commit)
 .github/workflows/  scrape.yml
 ```
 

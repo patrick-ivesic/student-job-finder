@@ -2,6 +2,7 @@ import fs from 'fs';
 import { classify } from './classify.js';
 import * as hr from './sources/croatia.js';
 import * as intl from './sources/remote.js';
+import { companies, SOURCE as COMPANY_SOURCE } from './sources/companies.js';
 import * as push from './ntfy.js';
 
 const DRY = process.argv.includes('--dry');
@@ -17,6 +18,7 @@ const sources = {
   'studentski-poslovi.hr': hr.studentskiPoslovi, 'moj-posao.net': hr.mojPosao, 'linkedin.com': hr.linkedin,
   'remotive.com': intl.remotive, 'remoteok.com': intl.remoteOk, 'arbeitnow.com': intl.arbeitnow,
   'himalayas.app': intl.himalayas, 'jobicy.com': intl.jobicy, 'weworkremotely.com': intl.weWorkRemotely,
+  [COMPANY_SOURCE]: companies,
 };
 
 const db = readJson(JOBS_FILE, { jobs: [] });
@@ -30,7 +32,7 @@ const results = await Promise.allSettled(Object.entries(sources).map(async ([nam
   const t = Date.now();
   try {
     const jobs = await fn();
-    status[name] = { ok: true, raw: jobs.length, ms: Date.now() - t };
+    status[name] = { ok: true, raw: jobs.length, ms: Date.now() - t, ...(jobs.skipped && { skipped: true }) };
     return jobs;
   } catch (e) {
     status[name] = { ok: false, error: e.message.slice(0, 200) };
@@ -84,22 +86,56 @@ for (const [id, t] of Object.entries(state.seen)) if ((Date.now() - new Date(t))
 const notify = async (msg) => { try { await push.send(msg); } catch (e) { console.warn('push', e.message); } };
 const appLink = APP_URL ? [{ action: 'view', label: 'Open app', url: APP_URL }] : [];
 
+// Settings (GitHub repo variables): NOTIFY_QUIET="22-8" (hours, Zagreb time; "off" = no quiet hours), NOTIFY_MODE="all" | "it"
+const zg = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zagreb' }); // "YYYY-MM-DD HH:MM:SS"
+const today = zg.slice(0, 10);
+const hour = +zg.slice(11, 13);
+const [qs, qe] = (process.env.NOTIFY_QUIET || '22-8').split('-').map(Number);   // "off" → NaN → never quiet
+const quiet = Number.isFinite(qs) && Number.isFinite(qe) && (qs > qe ? hour >= qs || hour < qe : hour >= qs && hour < qe);
+const wanted = (j) => (process.env.NOTIFY_MODE === 'it' ? j.it : true);
+
 if (push.enabled && !DRY) {
   if (!state.pushWelcomed) {
     await notify({ title: '🚀 Student Job Finder connected', message: `Tracking ${merged.length} jobs. You'll get a ping for every new one.`, click: APP_URL, tags: ['tada'], actions: appLink });
     state.pushWelcomed = now;
   } else if (!firstRun) {
-    const real = fresh.filter((j) => j.source !== 'manual');
-    for (const j of real.slice(0, MAX_PUSH)) await notify(push.jobPush(j));
-    if (real.length > MAX_PUSH) await notify({ title: `+${real.length - MAX_PUSH} more new jobs`, message: 'Open the app to see them all.', click: APP_URL, tags: ['briefcase'], actions: appLink });
+    // new jobs found during quiet hours wait in state.held and go out together in the morning
+    const held = (state.held || []).map((id) => merged.find((j) => j.id === id)).filter(Boolean);
+    const queue = [...new Map([...held, ...fresh.filter((j) => j.source !== 'manual')].filter(wanted).map((j) => [j.id, j])).values()]
+      .sort((a, b) => b.score - a.score);
+    if (quiet) {
+      state.held = queue.map((j) => j.id);
+    } else {
+      if (held.length) await notify({ title: `🌅 ${queue.length} new job${queue.length === 1 ? '' : 's'} overnight`, message: queue.slice(0, 5).map((j) => `• ${j.title}`).join('\n'), click: APP_URL, tags: ['briefcase'], actions: appLink });
+      else {
+        for (const j of queue.slice(0, MAX_PUSH)) await notify(push.jobPush(j));
+        if (queue.length > MAX_PUSH) await notify({ title: `+${queue.length - MAX_PUSH} more new jobs`, message: 'Open the app to see them all.', click: APP_URL, tags: ['briefcase'], actions: appLink });
+      }
+      state.held = [];
+    }
     for (const j of fresh.filter((j) => j.source === 'manual')) await notify({ title: '✅ Added to the app', message: j.title, click: APP_URL, priority: 2 });
+  }
+
+  // health: a source that fails or returns nothing for 6 runs in a row (~3 h) → one alert, and one when it recovers
+  state.health ||= {};
+  for (const [name, s] of Object.entries(status)) {
+    if (name === 'manual' || s.skipped) continue;
+    const h = (state.health[name] ||= { bad: 0, alerted: false });
+    if (!s.ok || s.raw === 0) {
+      h.bad++;
+      if (h.bad >= 6 && !h.alerted) {
+        await notify({ title: `⚠️ Source down: ${name}`, message: s.ok ? 'It returned no jobs for ~3 hours. The site layout or API probably changed.' : `Failing for ~3 hours: ${s.error}`, tags: ['warning'], priority: 3 });
+        h.alerted = true;
+      }
+    } else {
+      if (h.alerted) await notify({ title: `✅ ${name} works again`, message: `${s.raw} jobs scanned this run.`, tags: ['white_check_mark'], priority: 2 });
+      state.health[name] = { bad: 0, alerted: false };
+    }
   }
 }
 
 // 4b. daily reminder (first run after 09:00 Zagreb time): check login-only Student servis ads + 24h digest
-const zg = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zagreb' }); // "YYYY-MM-DD HH:MM:SS"
-const today = zg.slice(0, 10);
-if (push.enabled && !DRY && state.lastReminder !== today && +zg.slice(11, 13) >= 9) {
+if (push.enabled && !DRY && state.lastReminder !== today && hour >= 9) {
   const last24 = merged.filter((j) => Date.now() - new Date(j.firstSeen) < 864e5);
   await notify({
     title: '☀️ Dobro jutro! Daily job check',
@@ -123,7 +159,9 @@ if (push.enabled && !DRY && state.lastReminder !== today && +zg.slice(11, 13) >=
 
 // 5. save
 fs.mkdirSync('data', { recursive: true });
-fs.writeFileSync(JOBS_FILE, JSON.stringify({ updated: now, status, jobs: merged }, null, 1));
+// jobs.json is public (site + repo): keep the text of posts you pasted in private, only title + link are published
+const publicJobs = merged.map((j) => (j.source === 'manual' ? { ...j, description: undefined } : j));
+fs.writeFileSync(JOBS_FILE, JSON.stringify({ updated: now, status, jobs: publicJobs }, null, 1));
 if (!DRY) fs.writeFileSync(STATE_FILE, JSON.stringify(state));
 
 console.table(status);

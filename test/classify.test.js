@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { classify } from '../scraper/classify.js';
+import { workMode } from '../scraper/sources/croatia.js';
+
+const hr = (title, location, extra = {}) => classify({ title, location, market: 'hr', ...extra });
+const intl = (title, location, extra = {}) => classify({ title, location, market: 'intl', remote: true, ...extra });
+
+test('on-site jobs are kept only in Osijek', () => {
+  assert.equal(hr('Student - rad u trgovini', 'Osijek', { studentSource: true }).keep, true);
+  assert.equal(hr('Student - rad u trgovini', 'Zagreb', { studentSource: true }).keep, false);
+  assert.equal(hr('Junior developer', 'Zagreb, Osijek').keep, true, 'multi-city listing that includes Osijek');
+  assert.equal(hr('Junior developer', 'Đakovo').keep, false);
+});
+
+test('remote jobs are kept anywhere, hybrid counts as on-site', () => {
+  assert.equal(hr('Junior developer', 'Remote · Zagreb', { remote: true }).keep, true);
+  assert.equal(hr('Junior developer (hybrid)', 'Zagreb').keep, false);
+  assert.equal(hr('Rad od kuće - student', 'Rad od kuće', { remote: true, studentSource: true }).keep, true);
+});
+
+test('Croatian general boards need an entry-level signal', () => {
+  assert.equal(hr('Konobar (m/ž)', 'Osijek').keep, false);
+  assert.equal(hr('Tehničar održavanja - pripravnik (m/ž)', 'Osijek').keep, true);
+  assert.equal(hr('Senior Java Developer', 'Osijek').keep, false);
+});
+
+test('international: only entry-level IT in open or English-speaking markets', () => {
+  assert.equal(intl('Junior Software Engineer', 'Worldwide').keep, true);
+  assert.equal(intl('Software Engineer Intern', 'United Kingdom').region, 'english');
+  assert.equal(intl('Junior Software Engineer', 'France').keep, false, 'region-restricted');
+  assert.equal(intl('Senior Software Engineer', 'Worldwide').keep, false);
+  assert.equal(intl('Junior Account Executive', 'Worldwide').keep, false, 'not IT');
+});
+
+test('IT detection', () => {
+  for (const t of ['C# developer', '.NET intern', 'SAP BI junior specijalist', 'Junior QA tester', 'Programer početnik'])
+    assert.equal(hr(t, 'Osijek').it, true, t);
+  for (const t of ['Konobar', 'Prodavač u trgovini', 'Spares Engineer'])
+    assert.equal(hr(t, 'Osijek').it, false, t);
+});
+
+test('IT jobs rank above non-IT', () => {
+  assert.ok(hr('Junior developer', 'Osijek').score > hr('Student - trgovina', 'Osijek', { studentSource: true }).score);
+});
+
+test('manual paste-ins are always kept', () => {
+  assert.equal(hr('Some post', '', { source: 'manual' }).keep, true);
+});
+
+test('work mode read from LinkedIn job descriptions', () => {
+  assert.equal(workMode('Internship based at our London HQ. You will work in person.'), 'onsite');
+  assert.equal(workMode('Flexible hybrid working model'), 'onsite');
+  assert.equal(workMode('Location: Zagreb, Split'), 'onsite');
+  assert.equal(workMode('This is a fully remote role, work from anywhere in Europe.'), 'remote');
+  assert.equal(workMode('Location: Remote (EU)'), 'remote');
+  assert.equal(workMode('We are looking for a junior Python developer.'), 'remote', 'no evidence → trust the label');
+});
