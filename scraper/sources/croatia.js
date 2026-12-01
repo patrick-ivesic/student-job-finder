@@ -1,9 +1,9 @@
 import * as cheerio from 'cheerio';
 import fs from 'fs';
-import { get, clean } from '../http.js';
+import path from 'path';
+import { get, clean, sleep } from '../http.js';
 import { classify } from '../classify.js';
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hrDate = (s) => {
   const m = s?.match(/(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
   return m ? new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])).toISOString() : undefined;
@@ -11,7 +11,7 @@ const hrDate = (s) => {
 const noEmoji = (s) => clean(s.replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, ''));
 
 // studentski-poslovi.hr — student-only board; Osijek + work-from-home listings
-export async function studentskiPoslovi() {
+export async function studentskiPoslovi({ delay = 800 } = {}) {
   const jobs = [];
   for (const path of ['poslovi/osijek', 'poslovi/zupanija/osjecko-baranjska', 'poslovi/rad-od-kuce']) {
     for (let page = 1; page <= 3; page++) {
@@ -36,23 +36,26 @@ export async function studentskiPoslovi() {
           studentSource: true,
         });
       });
-      const before = jobs.length;
-      if (cards.length < 10 || before === 0) break;
-      await sleep(800);
+      if (cards.length < 10) break;
+      await sleep(delay);
     }
   }
   return jobs;
 }
 
-// LinkedIn public (guest) job search — no login
-export async function linkedin() {
-  // LinkedIn rate-limits shared CI IPs hard → run at most every 2 h, 9 single-keyword searches, 4 s apart.
-  const META = 'data/linkedin-meta.json';
+// LinkedIn public (guest) job search — no login.
+// LinkedIn rate-limits shared CI IPs hard → run at most every 2 h, 9 single-keyword searches a few seconds apart,
+// and stop at the first 429 instead of waiting it out (the next run picks up where this one left off).
+// Options: dry (don't record the run, so a local --dry doesn't pause CI's schedule), delay (ms between requests), dataDir.
+export async function linkedin({ dry = false, delay = 4000, dataDir = 'data' } = {}) {
+  const META = path.join(dataDir, 'linkedin-meta.json');
   let meta = {};
   try { meta = JSON.parse(fs.readFileSync(META, 'utf8')); } catch {}
   if (Date.now() - new Date(meta.lastRun || 0) < 2 * 36e5) { console.log('linkedin: skipped (runs every 2h)'); return Object.assign([], { skipped: true }); }
-  fs.mkdirSync('data', { recursive: true });
-  fs.writeFileSync(META, JSON.stringify({ lastRun: new Date().toISOString() }));
+  if (!dry) {
+    fs.mkdirSync(dataDir, { recursive: true });
+    fs.writeFileSync(META, JSON.stringify({ lastRun: new Date().toISOString() }));
+  }
   const queries = [
     ...['student', 'praksa', 'junior'].map((k) => ({ k, loc: 'Osijek, Osijek-Baranja, Croatia', market: 'hr' })),
     ...['student', 'junior'].map((k) => ({ k, loc: 'Croatia', remote: true, market: 'hr' })),
@@ -60,13 +63,15 @@ export async function linkedin() {
     ...['junior developer', 'software intern'].map((k) => ({ k, loc: 'United Kingdom', remote: true, market: 'intl' })),
   ];
   const jobs = [];
+  let searched = 0;
   for (const q of queries) {
+    if (searched++) await sleep(delay);
     const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(q.k)}&location=${encodeURIComponent(q.loc)}${q.remote ? '&f_WT=2' : ''}&f_TPR=r1209600&start=0`;
     let html;
     try { html = await get(url); } catch (e) {
-      if (!/429/.test(e.message)) { console.warn('linkedin', q.k, e.message); continue; }
-      await sleep(15000);                                   // one polite retry after a 429
-      try { html = await get(url); } catch (e2) { console.warn('linkedin', q.k, e2.message); continue; }
+      console.warn('linkedin', q.k, e.message);
+      if (e.status === 429) { console.warn(`linkedin: rate-limited after ${searched - 1} searches, rest next run`); return verifyWorkMode(jobs, { delay, dataDir, blocked: true }); }
+      continue;
     }
     const $ = cheerio.load(html);
     $('li').each((_, el) => {
@@ -86,15 +91,13 @@ export async function linkedin() {
         market: q.market,
       });
     });
-    await sleep(4000);
   }
-  return verifyWorkMode(jobs);
+  return verifyWorkMode(jobs, { delay, dataDir });
 }
 
 // LinkedIn's "remote" filter lets hybrid / in-office jobs through. For every remote-labelled job that
 // would pass our rules, read the posting itself and decide. Verdicts are cached in data/ so each job
 // is fetched once; unverified jobs are held back until a later run (rate limit: ~1 request / 3 s).
-const VERDICTS = 'data/linkedin-verdicts.json';
 const MAX_FETCH = 25;
 const STRONG_REMOTE = /\b(fully remote|100\s?% remote|remote[- ]first|work from anywhere|work from home|potpuno remote|rad od kuće|rad na daljinu)\b/i;
 const ON_SITE = /\b(hybrid|hibrid\w*|in[- ]office|on[- ]?site|in[- ]person|office[- ]based|days? (a|per) week (in|at|from) (the |our )?(office|hub|hq)|(based|located) (in|at|out of) our .{0,30}(office|hub|hq|headquarters)|relocat\w+)\b|\blocation:\s*(?!remote)[A-ZČĆŽŠĐ]/i;
@@ -105,11 +108,12 @@ export function workMode(text) {
   return onsite ? 'onsite' : 'remote';   // no evidence against LinkedIn's label → trust it
 }
 
-async function verifyWorkMode(jobs) {
+async function verifyWorkMode(jobs, { delay, dataDir, blocked = false }) {
+  const VERDICTS = path.join(dataDir, 'linkedin-verdicts.json');
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(VERDICTS, 'utf8')); } catch {}
   for (const [id, v] of Object.entries(cache)) if (Date.now() - new Date(v.at) > 60 * 864e5) delete cache[id];
-  let fetched = 0, blocked = false;
+  let fetched = 0;
   const out = [];
   for (const j of jobs) {
     if (!j.remote) { out.push(j); continue; }
@@ -117,19 +121,19 @@ async function verifyWorkMode(jobs) {
     if (!cache[j.id]) {
       if (blocked || fetched >= MAX_FETCH) continue;          // hold back until verified
       try {
+        if (fetched) await sleep(delay);
         const $ = cheerio.load(await get(`https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${j.id.slice(3)}`));
         const text = clean($('.show-more-less-html__markup').text());
         if (!text) continue;
         cache[j.id] = { mode: workMode(text), at: new Date().toISOString(), desc: text.slice(0, 500) };
         fetched++;
-        await sleep(3000);
-      } catch (e) { if (/429/.test(e.message)) blocked = true; continue; }
+      } catch (e) { if (e.status === 429) blocked = true; continue; }
     }
     const v = cache[j.id];
     out.push(v.mode === 'remote' ? { ...j, description: v.desc }
       : { ...j, remote: false, location: j.location.replace(/^Remote · /, ''), description: v.desc });
   }
-  fs.mkdirSync('data', { recursive: true });
+  fs.mkdirSync(dataDir, { recursive: true });
   fs.writeFileSync(VERDICTS, JSON.stringify(cache));
   console.log(`linkedin: verified ${fetched} postings${blocked ? ' (rate-limited, rest next run)' : ''}`);
   return out;

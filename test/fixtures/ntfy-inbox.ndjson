@@ -1,0 +1,3 @@
+{"id":"open1","time":1764576000,"event":"open","topic":"t-add"}
+{"id":"msgA","time":1764576060,"event":"message","topic":"t-add","message":"Tražimo studenta za rad od kuće\nhttps://facebook.com/groups/123/posts/456 javi se"}
+{"id":"msgB","time":1764576120,"event":"message","topic":"t-add","title":"Konobar Osijek","message":"Caffe bar u centru Osijeka traži konobara"}

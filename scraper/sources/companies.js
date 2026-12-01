@@ -56,7 +56,7 @@ const adapters = {
   // Workday (Infobip): POST search API; searchText narrows to Osijek, locations come back as "4 Locations"
   async workday(c) {
     const { jobPostings = [] } = await get(`https://${c.host}/wday/cxs/${c.tenant}/${c.site}/jobs`,
-      { json: true, method: 'POST', body: { appliedFacets: {}, limit: 20, offset: 0, searchText: c.search || 'Osijek' } });
+      { json: true, method: 'POST', retries: 1, body: { appliedFacets: {}, limit: 20, offset: 0, searchText: c.search || 'Osijek' } });
     return jobPostings.map((j) => job(c, { id: j.bulletFields?.[0] || j.externalPath, title: j.title,
       url: `https://${c.host}/en-US/${c.site}${j.externalPath}`,
       location: `${c.search || 'Osijek'} (${j.locationsText}, ${j.remoteType || 'Onsite'})`, remote: j.remoteType === 'Remote' }));
