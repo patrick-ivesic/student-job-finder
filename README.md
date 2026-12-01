@@ -1,6 +1,6 @@
 # Student Job Finder
 
-**Automated job radar for students in Osijek, Croatia.** Every 30 minutes it scrapes 9 job sources, filters them with location, work-mode and seniority rules, ranks IT roles first, publishes a mobile-first web app and pushes new jobs to my phone. It runs entirely on GitHub Actions and GitHub Pages, at no cost.
+**Automated job radar for students in Osijek, Croatia.** Every 30 minutes it scrapes 10 job sources, filters them with location, work-mode and seniority rules, ranks IT roles first, publishes a mobile-first web app and pushes new jobs to my phone. It runs entirely on GitHub Actions and GitHub Pages, at no cost.
 
 **[Live app →](https://patrick-ivesic.github.io/student-job-finder/)**
 
@@ -16,13 +16,13 @@
 Student jobs in Osijek are scattered across job boards, LinkedIn, company career pages and Facebook groups, and the good ones go fast. I wanted one list, filtered to what I can actually take, with a ping the moment something new appears.
 
 ## Features
-- **9 sources:** studentski-poslovi.hr, 13 Osijek company career pages, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Himalayas, Jobicy, WeWorkRemotely
+- **10 sources:** studentski-poslovi.hr, posao.hr, 13 Osijek company career pages, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Himalayas, Jobicy, WeWorkRemotely
 - **Rule engine:** on-site jobs must be in Osijek; remote jobs can be anywhere; international jobs must be entry-level IT in an open or English-speaking market
 - **Work-mode check:** reads each LinkedIn posting and rejects "remote" jobs that are actually hybrid or in-office
 - **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources
 - **Push notifications** via [ntfy](https://ntfy.sh): one per new job, held overnight during quiet hours, a daily 09:00 summary, and an alert when a source breaks
-- **Paste-in:** share a Facebook/Instagram post to a private topic and it becomes a job card
-- **PWA:** installable on Android/iOS, works offline, search and filters, saved / applied / hidden tracking per device
+- **Add a job:** paste a Facebook/Instagram post into the app (or share it to a private ntfy topic) and it becomes a job card
+- **PWA:** installable on Android/iOS, works offline, compact list with new-since-last-visit markers, combinable filters (e.g. IT + Remote), best-match or newest sort, saved / applied / hidden lists per device
 
 ## How it works
 ```mermaid
@@ -68,7 +68,7 @@ data/               jobs.json + scraper state (stored on the `data` branch)
 ## Run locally
 ```bash
 npm install
-npm test                  # 27 tests, offline, < 1 s
+npm test                  # 31 tests, offline, about 1 s
 npm run scrape -- --dry   # scrape once into data/jobs.json, no notifications or state changes
 npm run dev               # http://localhost:5173
 ```

@@ -16,40 +16,66 @@
   <header class="top">
     <div class="brand">
       <img src="icon.svg" alt="" width="32" height="32">
-      <div>
+      <div class="brand-text">
         <h1>Student Job Finder</h1>
         <p id="updated" class="muted" aria-live="polite">Loading…</p>
       </div>
+      <button id="add-open" class="add-btn" type="button">+ Add job</button>
     </div>
-    <label for="q" class="sr-only">Search jobs</label>
-    <input id="q" type="search" placeholder="Search title, company, location…" autocomplete="off">
+    <div class="search-row">
+      <label for="q" class="sr-only">Search jobs</label>
+      <input id="q" type="search" placeholder="Search title, company, location…" autocomplete="off">
+      <label for="sort" class="sr-only">Sort</label>
+      <select id="sort">
+        <option value="best">Best match</option>
+        <option value="newest">Newest</option>
+      </select>
+    </div>
+    <!-- Filters combine: options in the same group are OR (Osijek or Remote), different groups are AND (IT and Remote). -->
     <nav id="filters" class="chips" aria-label="Filters">
-      <button data-f="all" class="on" aria-pressed="true">All</button>
-      <button data-f="it">💻 IT</button>
-      <button data-f="osijek">📍 Osijek</button>
-      <button data-f="remote">🌍 Remote</button>
-      <button data-f="hr">🇭🇷 Croatia</button>
-      <button data-f="intl">✈️ International</button>
-      <button data-f="new">🆕 New</button>
-      <button data-f="saved">★ Saved</button>
-      <button data-f="applied">✓ Applied</button>
-      <button data-f="hidden">🙈 Hidden</button>
+      <button data-f="it" data-g="type">💻 IT</button>
+      <button data-f="osijek" data-g="where">📍 Osijek</button>
+      <button data-f="remote" data-g="where">🌍 Remote</button>
+      <button data-f="hr" data-g="market">🇭🇷 Croatia</button>
+      <button data-f="intl" data-g="market">✈️ International</button>
+      <button data-f="new" data-g="new">🆕 New</button>
+      <button id="clear" class="clear" type="button" hidden>Clear</button>
+    </nav>
+    <nav id="views" class="tabs" aria-label="Lists">
+      <button data-v="all">Jobs</button>
+      <button data-v="saved">Saved</button>
+      <button data-v="applied">Applied</button>
+      <button data-v="hidden">Hidden</button>
     </nav>
   </header>
 
   <main>
-    <a class="banner" href="https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/" target="_blank" rel="noopener">
-      🔒 <span><b>Student servis Osijek</b> ads need your AAI login. Tap to check them, then share good ones to your ntfy "-add" topic.</span>
-    </a>
-    <p id="count" class="muted" aria-live="polite"></p>
+    <p class="summary"><span id="count" aria-live="polite"></span>
+      <a class="servis" href="https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/" target="_blank" rel="noopener">🔒 Student servis ads (AAI login) ↗</a></p>
     <ul id="list" class="list"></ul>
     <p id="empty" class="empty" hidden>No jobs match these filters.</p>
     <details class="sources">
       <summary>Sources &amp; status</summary>
       <ul id="status"></ul>
-      <p class="muted">Seen a job on Facebook/Instagram? Share the post to your ntfy "-add" topic and it appears here within 30 min.</p>
     </details>
   </main>
+
+  <dialog id="add" aria-labelledby="add-title">
+    <form id="add-form" method="dialog">
+      <h2 id="add-title">Add a job you saw elsewhere</h2>
+      <p class="muted">Facebook groups, Instagram, a poster… Paste the post text and its link. It shows up in the list within 30 minutes.</p>
+      <label for="add-text">Post text and link</label>
+      <textarea id="add-text" rows="6" required placeholder="Tražimo studenta za rad u kafiću…&#10;https://facebook.com/…"></textarea>
+      <label for="add-topic">Your ntfy topic</label>
+      <input id="add-topic" autocomplete="off" spellcheck="false" placeholder="the NTFY_TOPIC from your repo secrets">
+      <p class="muted small">Stored only on this device, never published. You can also share a post straight from Facebook to the ntfy app, into your “…-add” topic.</p>
+      <p id="add-msg" class="msg" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" id="add-cancel">Cancel</button>
+        <button type="submit" class="primary" id="add-submit">Add job</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="app.js" type="module"></script>
 </body>
