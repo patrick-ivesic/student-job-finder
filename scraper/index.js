@@ -6,6 +6,7 @@ import * as intl from './sources/remote.js';
 import { companies, SOURCE as COMPANY_SOURCE } from './sources/companies.js';
 import * as push from './ntfy.js';
 import { filterAndDedupe, mergeHistory, isQuiet, updateSeen, pushQueue, checkHealth } from './pipeline.js';
+import { addDetails } from './details.js';
 
 const DRY = process.argv.includes('--dry');   // scrape and write jobs.json, but no pushes and no state changes
 const JOBS_FILE = 'data/jobs.json';
@@ -60,7 +61,8 @@ if (live) {
 const current = filterAndDedupe(scraped);
 for (const [name, s] of Object.entries(status)) s.kept = [...current.values()].filter((j) => j.source === name).length;
 const failedSources = new Set(Object.entries(status).filter(([, s]) => !s.ok).map(([n]) => n));
-const merged = mergeHistory(current, db.jobs, { failedSources });
+// 3b. details for the app (summary / pay / job type): each job page fetched once, cached in data/details.json
+const merged = await addDetails(mergeHistory(current, db.jobs, { failedSources }));
 
 // 4. notify (ntfy push)
 const { fresh, seen } = updateSeen(state.seen, merged);
@@ -127,7 +129,7 @@ if (live && state.lastReminder !== today && hour >= 9) {
 // 5. save
 fs.mkdirSync('data', { recursive: true });
 // jobs.json is public (site + repo): keep the text of posts you pasted in private, only title + link are published
-const publicJobs = merged.map((j) => (j.source === 'manual' ? { ...j, description: undefined } : j));
+const publicJobs = merged.map((j) => (j.source === 'manual' ? { ...j, description: undefined, summary: undefined } : j));
 fs.writeFileSync(JOBS_FILE, JSON.stringify({ updated: now, status, jobs: publicJobs }, null, 1));
 if (!DRY) fs.writeFileSync(STATE_FILE, JSON.stringify(state));
 
