@@ -9,7 +9,9 @@ const lastVisit = store.get('lastVisit', 0);
 let filter = store.get('filter', 'all');
 let data = { jobs: [] };
 
-const esc = (s = '') => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Job links come from scraped pages: only allow http(s), never javascript: or data: URLs.
+const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : '#'; } catch { return '#'; } };
 const ago = (iso) => {
   if (!iso) return '';
   const h = (Date.now() - new Date(iso)) / 36e5;
@@ -22,20 +24,24 @@ const isNew = (j) => new Date(j.firstSeen) > lastVisit;
 const tests = {
   all: () => true, it: (j) => j.it, osijek: (j) => j.osijek && !j.remote, remote: (j) => j.remote,
   hr: (j) => j.market === 'hr', intl: (j) => j.market === 'intl', new: isNew,
-  saved: (j) => marks[j.id]?.saved, applied: (j) => marks[j.id]?.applied,
+  saved: (j) => marks[j.id]?.saved, applied: (j) => marks[j.id]?.applied, hidden: (j) => marks[j.id]?.hidden,
 };
+if (!tests[filter]) filter = 'all';
+const showsHidden = () => ['saved', 'applied', 'hidden'].includes(filter);
 
 function render() {
   const q = $('#q').value.trim().toLowerCase();
   const jobs = data.jobs.filter((j) =>
-    (filter === 'applied' || filter === 'saved' || !marks[j.id]?.hidden) &&
+    (showsHidden() || !marks[j.id]?.hidden) &&
     tests[filter](j) &&
     (!q || `${j.title} ${j.company} ${j.location} ${j.source}`.toLowerCase().includes(q)));
 
   $('#count').textContent = `${jobs.length} job${jobs.length === 1 ? '' : 's'}`;
   $('#empty').hidden = jobs.length > 0;
+  $('#empty').textContent = filter === 'hidden' ? 'No hidden jobs. Hide one with ✕ to move it here.' : 'No jobs match these filters.';
   $('#list').innerHTML = jobs.map((j) => {
     const m = marks[j.id] || {};
+    const url = esc(safeUrl(j.url));
     const tags = [
       isNew(j) && '<span class="tag new">New</span>',
       j.it && '<span class="tag">💻 IT</span>',
@@ -44,15 +50,15 @@ function render() {
       j.salary && `<span class="tag money">💶 ${esc(j.salary)}</span>`,
     ].filter(Boolean).join('');
     return `<li class="job${m.applied ? ' applied' : ''}" data-id="${esc(j.id)}">
-      <h2><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></h2>
+      <h2><a href="${url}" target="_blank" rel="noopener">${esc(j.title)}</a></h2>
       <div class="meta">${esc(j.company || '')}${j.location ? ' · ' + esc(j.location) : ''}</div>
       <div class="meta">${esc(j.source)} · ${ago(j.posted || j.firstSeen)}</div>
       <div class="tags">${tags}</div>
       <div class="actions">
-        <a class="primary" href="${esc(j.url)}" target="_blank" rel="noopener">Open</a>
-        <button data-act="saved" class="${m.saved ? 'on' : ''}">${m.saved ? '★ Saved' : '☆ Save'}</button>
-        <button data-act="applied" class="${m.applied ? 'on' : ''}">✓ Applied</button>
-        <button data-act="hidden" title="Hide">✕</button>
+        <a class="primary" href="${url}" target="_blank" rel="noopener">Open</a>
+        <button data-act="saved" class="${m.saved ? 'on' : ''}" aria-pressed="${!!m.saved}">${m.saved ? '★ Saved' : '☆ Save'}</button>
+        <button data-act="applied" class="${m.applied ? 'on' : ''}" aria-pressed="${!!m.applied}">✓ Applied</button>
+        ${m.hidden ? '<button data-act="hidden" class="on">Unhide</button>' : '<button data-act="hidden" title="Hide" aria-label="Hide this job">✕</button>'}
       </div></li>`;
   }).join('');
 }
@@ -63,6 +69,7 @@ $('#list').addEventListener('click', (e) => {
   const id = e.target.closest('.job').dataset.id;
   marks[id] = { ...marks[id], [act]: !marks[id]?.[act] };
   store.set('marks', marks);
+  syncChips();
   render();
 });
 
@@ -71,10 +78,19 @@ $('#filters').addEventListener('click', (e) => {
   if (!b) return;
   filter = b.dataset.f;
   store.set('filter', filter);
-  document.querySelectorAll('#filters button').forEach((x) => x.classList.toggle('on', x === b));
+  syncChips();
   render();
 });
 $('#q').addEventListener('input', render);
+
+function syncChips() {
+  const hiddenCount = Object.values(marks).filter((m) => m.hidden).length;
+  document.querySelectorAll('#filters button').forEach((x) => {
+    x.classList.toggle('on', x.dataset.f === filter);
+    x.setAttribute('aria-pressed', x.dataset.f === filter);
+    if (x.dataset.f === 'hidden') x.textContent = `🙈 Hidden${hiddenCount ? ` (${hiddenCount})` : ''}`;
+  });
+}
 
 async function load() {
   try {
@@ -87,7 +103,7 @@ async function load() {
   $('#updated').textContent = `Updated ${ago(data.updated)} · ${data.jobs.length} jobs`;
   $('#status').innerHTML = Object.entries(data.status || {}).map(([n, s]) =>
     `<li>${s.ok ? '✅' : '<span class="bad">⚠️</span>'} ${esc(n)}: ${s.ok ? `${s.kept} kept / ${s.raw} scanned` : esc(s.error || 'failed')}</li>`).join('');
-  document.querySelectorAll('#filters button').forEach((x) => x.classList.toggle('on', x.dataset.f === filter));
+  syncChips();
   render();
 }
 
