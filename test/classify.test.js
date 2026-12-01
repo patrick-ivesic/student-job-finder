@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { classify } from '../scraper/classify.js';
-import { workMode } from '../scraper/sources/croatia.js';
+import { workMode, recheckLinkedIn } from '../scraper/sources/croatia.js';
 
 const hr = (title, location, extra = {}) => classify({ title, location, market: 'hr', ...extra });
 const intl = (title, location, extra = {}) => classify({ title, location, market: 'intl', remote: true, ...extra });
@@ -104,4 +104,16 @@ test('work mode read from LinkedIn job descriptions', () => {
   assert.equal(workMode('We are looking for a junior Python developer.'), 'onsite', 'the ad must say remote itself');
   assert.equal(workMode('Tražimo studente za rad u našoj trgovini JYSK.'), 'onsite', 'store job labelled remote by LinkedIn');
   assert.equal(workMode('Mogućnost rada od kuće ili na daljinu.'), 'remote');
+});
+
+test('saved LinkedIn jobs: "remote" re-checked against the stored ad text every run', () => {
+  const li = (description) => ({ id: 'li-1', source: 'linkedin.com', title: 'Studentski posao u JYSKu', market: 'hr',
+    location: 'Remote · Zagreb, Zagreb, Croatia', remote: true, description });
+  const store = recheckLinkedIn(li('Tražimo studente za rad u našoj trgovini.'));
+  assert.equal(store.remote, false);
+  assert.equal(store.location, 'Zagreb, Zagreb, Croatia');
+  assert.equal(classify(store).keep, false, 'on-site in Zagreb → dropped');
+  assert.equal(recheckLinkedIn(li('Posao je u potpunosti na daljinu.')).remote, true);
+  const other = { source: 'studentski-poslovi.hr', remote: true, location: 'Rad od kuće' };
+  assert.equal(recheckLinkedIn(other), other, 'other sources untouched');
 });

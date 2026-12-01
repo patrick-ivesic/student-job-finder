@@ -68,7 +68,7 @@ const failedSources = new Set(Object.entries(status).filter(([, s]) => !s.ok).ma
 const known = (j) => j.source === 'manual' || j.source in sources;
 // 3c. company logos, downloaded once into data/logos so the app only loads its own files
 const withSite = (j) => (j.source === COMPANY_SOURCE && !j.logoSite && websiteFor(j.company) ? { ...j, logoSite: websiteFor(j.company) } : j);
-const merged = await addLogos((await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources, refresh: withCompanySettings, scrapedIds }))).map(withSite));
+const merged = await addLogos((await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources, refresh: (j) => hr.recheckLinkedIn(withCompanySettings(j)), scrapedIds }))).map(withSite));
 
 // 4. notify (ntfy push)
 const { fresh, seen } = updateSeen(state.seen, merged);
