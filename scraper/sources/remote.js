@@ -23,18 +23,6 @@ export async function arbeitnow() {
     url: j.url, posted: iso(j.created_at * 1000), tags: [...(j.tags || []), ...(j.job_types || [])], source: 'arbeitnow.com' }));
 }
 
-export async function himalayas() {
-  const out = [];
-  for (const offset of [0, 20, 40, 60, 80]) {
-    const { jobs } = await get(`https://himalayas.app/jobs/api?limit=20&offset=${offset}`, { json: true });
-    if (!jobs?.length) break;
-    out.push(...jobs.map((j) => ({ ...base, id: `hm-${j.guid || j.applicationLink}`, title: j.title, company: j.companyName,
-      location: (j.locationRestrictions || []).join(', ') || 'Worldwide', url: j.applicationLink || j.guid,
-      posted: iso((j.pubDate || 0) * 1000), tags: [...(j.categories || []), ...(j.seniority || [])], source: 'himalayas.app' })));
-  }
-  return out;
-}
-
 export async function jobicy() {
   const { jobs } = await get('https://jobicy.com/api/v2/remote-jobs?count=100&industry=dev', { json: true });
   return (jobs || []).map((j) => ({ ...base, id: `jc-${j.id}`, title: j.jobTitle, company: j.companyName, location: j.jobGeo || 'Anywhere',

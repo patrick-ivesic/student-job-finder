@@ -1,6 +1,6 @@
 # Student Job Finder
 
-**Automated job radar for students in Osijek, Croatia.** Every 30 minutes it scrapes 10 job sources, filters them with location, work-mode and seniority rules, ranks IT roles first, publishes a mobile-first web app and pushes new jobs to my phone. It runs entirely on GitHub Actions and GitHub Pages, at no cost.
+**Automated job radar for students in Osijek, Croatia.** Every 30 minutes it scrapes 9 job sources, filters them with location, work-mode and seniority rules, ranks IT roles first, publishes a mobile-first web app and pushes new jobs to my phone. It runs entirely on GitHub Actions and GitHub Pages, at no cost.
 
 **[Live app →](https://patrick-ivesic.github.io/student-job-finder/)**
 
@@ -16,7 +16,7 @@
 Student jobs in Osijek are scattered across job boards, LinkedIn, company career pages and Facebook groups, and the good ones go fast. I wanted one list, filtered to what I can actually take, with a ping the moment something new appears.
 
 ## Features
-- **10 sources:** studentski-poslovi.hr, posao.hr, 13 Osijek company career pages, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Himalayas, Jobicy, WeWorkRemotely
+- **9 sources:** studentski-poslovi.hr, posao.hr, 13 Osijek company career pages, LinkedIn public search, Remotive, RemoteOK, Arbeitnow, Jobicy, WeWorkRemotely
 - **Rule engine:** on-site jobs must be in Osijek; remote jobs can be anywhere; international jobs must be entry-level IT in an open or English-speaking market
 - **Work-mode check:** reads each LinkedIn posting and rejects "remote" jobs that are actually hybrid or in-office
 - **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources

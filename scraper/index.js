@@ -20,7 +20,7 @@ const MODE = process.env.NOTIFY_MODE || 'all';
 const sources = {
   'studentski-poslovi.hr': hr.studentskiPoslovi, 'posao.hr': hr.posaoHr, 'linkedin.com': hr.linkedin,
   'remotive.com': intl.remotive, 'remoteok.com': intl.remoteOk, 'arbeitnow.com': intl.arbeitnow,
-  'himalayas.app': intl.himalayas, 'jobicy.com': intl.jobicy, 'weworkremotely.com': intl.weWorkRemotely,
+  'jobicy.com': intl.jobicy, 'weworkremotely.com': intl.weWorkRemotely,
   [COMPANY_SOURCE]: companies,
 };
 
@@ -62,7 +62,9 @@ const current = filterAndDedupe(scraped);
 for (const [name, s] of Object.entries(status)) s.kept = [...current.values()].filter((j) => j.source === name).length;
 const failedSources = new Set(Object.entries(status).filter(([, s]) => !s.ok).map(([n]) => n));
 // 3b. details for the app (summary / pay / job type): each job page fetched once, cached in data/details.json
-const merged = await addDetails(mergeHistory(current, db.jobs, { failedSources }));
+// jobs from a source that was removed from the list above disappear at once instead of lingering for 7 days
+const known = (j) => j.source === 'manual' || j.source in sources;
+const merged = await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources }));
 
 // 4. notify (ntfy push)
 const { fresh, seen } = updateSeen(state.seen, merged);

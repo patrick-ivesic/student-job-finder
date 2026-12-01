@@ -1,7 +1,7 @@
 {
   "name": "student-job-finder",
   "version": "1.0.0",
-  "description": "Serverless job radar for students in Osijek: scrapes 10 job sources, filters by location, work mode and seniority, pushes new jobs via ntfy and publishes a PWA on GitHub Pages.",
+  "description": "Serverless job radar for students in Osijek: scrapes 9 job sources, filters by location, work mode and seniority, pushes new jobs via ntfy and publishes a PWA on GitHub Pages.",
   "keywords": [
     "scraper",
     "pwa",
