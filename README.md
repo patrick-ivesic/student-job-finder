@@ -21,9 +21,10 @@ Student jobs in Osijek are scattered across job boards, LinkedIn, company career
 - **Work-mode check:** reads each LinkedIn posting and rejects "remote" jobs that are actually hybrid or in-office
 - **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources
 - **Push notifications** via [ntfy](https://ntfy.sh): one per new job, held overnight during quiet hours, a daily 09:00 summary, and an alert when a source breaks
-- **Add a job:** paste a Facebook/Instagram post into the app (or share it to a private ntfy topic) and it becomes a job card
-- **Job details:** tap a job and a bottom sheet shows a short description, pay and job type, read once from the ad's own page (schema.org `JobPosting` data) and cached
-- **Native-feeling PWA:** installable on Android/iOS and works offline. iOS-style grouped list with a large title, translucent bars and a tab bar (Jobs / Saved / Applied / Hidden); swipe a job right to save or left to hide, with an Undo toast; drag-to-dismiss sheets; combinable filters (e.g. IT + Remote) and best-match or newest sort. Motion follows Apple's fluid-interface guidelines (1:1 tracking, flick velocity, iOS drawer curve) and respects reduced-motion / reduced-transparency settings
+- **Paste-in:** share a Facebook/Instagram post to a private ntfy topic and it becomes a job card
+- **Job details:** tap a job to expand a short description, pay and job type, read once from the ad's own page (schema.org `JobPosting` data) and cached
+- **Company logos:** saved during the scrape (feed logo or the company website's icon) and served with the site, so the app never loads third-party images
+- **The app ("Studentski poslovi Osijek"):** Croatian UI with its own identity (Drava-green header, Barlow Condensed headlines, cream paper, white cards with company logos). Combinable filters (e.g. IT + Na daljinu), best-match or newest sort, Spremljeno / Prijavljeno / Skriveno lists per device. Installable PWA that works offline, light and dark
 
 ## How it works
 ```mermaid
@@ -47,7 +48,7 @@ Every source is isolated: if one fails, the run continues, the app shows which s
 | Classification | Regex rule engine with Croatian + English keywords ([classify.js](scraper/classify.js)) |
 | Pipeline | Pure, unit-tested steps: dedupe, merge, quiet hours, push queue, source health ([pipeline.js](scraper/pipeline.js)) |
 | Automation | GitHub Actions (cron, data branch, Pages deploy) |
-| Frontend | Vanilla JS PWA, no framework or dependencies: Pointer Events gestures, `<dialog>` sheets, service worker, `localStorage`, light/dark |
+| Frontend | Vanilla JS PWA, no framework or dependencies: service worker, `localStorage`, self-hosted Barlow Condensed (OFL), light/dark |
 | Notifications | ntfy.sh JSON publish API |
 | Tests | `node:test`, offline parser tests against saved fixtures |
 
@@ -59,6 +60,7 @@ scraper/
   classify.js       location / remote / IT / entry-level rules and scoring
   ntfy.js           push notifications + paste-in inbox
   details.js        job details (summary, pay, type) from each ad's page, fetched once and cached
+  logos.js          company logos saved into data/logos (images only, ≤ 80 KB, unused ones pruned)
   companies.json    company career pages to watch
   sources/          one module per group of job sites
 site/               the PWA (index.html, app.js, styles.css, sw.js)
@@ -70,7 +72,7 @@ data/               jobs.json + scraper state (stored on the `data` branch)
 ## Run locally
 ```bash
 npm install
-npm test                  # 36 tests, offline, about 1 s
+npm test                  # 40 tests, offline, about 1 s
 npm run scrape -- --dry   # scrape once into data/jobs.json, no notifications or state changes
 npm run dev               # http://localhost:5173
 ```
@@ -84,7 +86,7 @@ npm run dev               # http://localhost:5173
 ## Add a company
 Add a line to [scraper/companies.json](scraper/companies.json). Most companies use a hiring platform with a public feed, so only the platform and the account name are needed:
 ```json
-{ "name": "Acme", "ats": "greenhouse", "slug": "acme" }
+{ "name": "Acme", "website": "acme.hr", "ats": "greenhouse", "slug": "acme" }
 ```
 Supported: `greenhouse`, `lever`, `workable`, `teamtailor`, `recruitee`, `personio`, `smartrecruiters`, `bamboohr`, `talentlyft`, `workday`, plus `odoo`, `radancy` and `headings` for plain HTML careers pages. Set `"allLevels": true` to keep all of a company's Osijek jobs, not only entry-level ones.
 
