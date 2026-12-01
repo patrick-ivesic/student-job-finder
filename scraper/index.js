@@ -3,7 +3,7 @@
 import fs from 'fs';
 import * as hr from './sources/croatia.js';
 import * as intl from './sources/remote.js';
-import { companies, websiteFor, SOURCE as COMPANY_SOURCE } from './sources/companies.js';
+import { companies, websiteFor, withCompanySettings, SOURCE as COMPANY_SOURCE } from './sources/companies.js';
 import * as push from './ntfy.js';
 import { filterAndDedupe, mergeHistory, isQuiet, updateSeen, pushQueue, checkHealth } from './pipeline.js';
 import { addDetails } from './details.js';
@@ -61,13 +61,14 @@ if (live) {
 // 2. classify + filter + dedupe, 3. merge with history
 const current = filterAndDedupe(scraped);
 for (const [name, s] of Object.entries(status)) s.kept = [...current.values()].filter((j) => j.source === name).length;
+const scrapedIds = new Set(scraped.map((j) => j.id));   // still listed by their source, even if now rejected
 const failedSources = new Set(Object.entries(status).filter(([, s]) => !s.ok).map(([n]) => n));
 // 3b. details for the app (summary / pay / job type): each job page fetched once, cached in data/details.json
 // jobs from a source that was removed from the list above disappear at once instead of lingering for 7 days
 const known = (j) => j.source === 'manual' || j.source in sources;
 // 3c. company logos, downloaded once into data/logos so the app only loads its own files
 const withSite = (j) => (j.source === COMPANY_SOURCE && !j.logoSite && websiteFor(j.company) ? { ...j, logoSite: websiteFor(j.company) } : j);
-const merged = await addLogos((await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources }))).map(withSite));
+const merged = await addLogos((await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources, refresh: withCompanySettings, scrapedIds }))).map(withSite));
 
 // 4. notify (ntfy push)
 const { fresh, seen } = updateSeen(state.seen, merged);

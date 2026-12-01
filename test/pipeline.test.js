@@ -44,10 +44,32 @@ test('mergeHistory keeps firstSeen, expires old jobs, and survives source outage
 
 test('mergeHistory applies rule changes to carried-over jobs', () => {
   const previous = [
-    job('pool', { title: 'Join Our Talent Community', allLevels: true, firstSeen: daysAgo(2), lastSeen: daysAgo(1) }),
+    job('pool', { title: 'Senior Developer', firstSeen: daysAgo(2), lastSeen: daysAgo(1) }),
     job('ok', { firstSeen: daysAgo(2), lastSeen: daysAgo(1) }),
   ];
   assert.deepEqual(mergeHistory(new Map(), previous, { now: NOW }).map((j) => j.id), ['ok']);
+});
+
+test('a job its source still lists but the rules now reject is dropped at once, not kept 7 days', () => {
+  const previous = [job('li-1', { title: 'Material Handler', allLevels: true, firstSeen: daysAgo(3), lastSeen: daysAgo(1) })];
+  assert.equal(mergeHistory(new Map(), previous, { now: NOW }).length, 1);
+  assert.deepEqual(mergeHistory(new Map(), previous, { now: NOW, scrapedIds: new Set(['li-1']) }), []);
+});
+
+test('filterAndDedupe: same title, company spelled two ways (real LinkedIn pair)', () => {
+  const out = filterAndDedupe([
+    job('a', { title: 'Junior Software Developer', company: 'MJ Quinn' }),
+    job('b', { title: 'JUNIOR SOFTWARE DEVELOPER', company: 'M J QUINN INTEGRATED SERVICES LIMITED' }),
+    job('c', { title: 'Junior Software Developer', company: 'Mono d.o.o.' }),
+  ]);
+  assert.deepEqual([...out.keys()], ['a', 'c']);
+});
+
+test('mergeHistory re-applies current settings to carried-over jobs (allLevels switched off)', () => {
+  const factory = job('op', { title: 'Material Handler', allLevels: true, firstSeen: daysAgo(3), lastSeen: daysAgo(1) });
+  assert.equal(mergeHistory(new Map(), [factory], { now: NOW }).length, 1, 'stale flag alone would keep it');
+  const refresh = ({ allLevels, ...j }) => j;
+  assert.deepEqual(mergeHistory(new Map(), [factory], { now: NOW, refresh }), []);
 });
 
 test('isQuiet handles overnight, daytime and disabled windows', () => {

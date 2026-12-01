@@ -142,6 +142,13 @@ export function websiteFor(name) {
   return loadList().find((c) => c.name === name)?.website;
 }
 
+// Re-apply today's companies.json settings to a job saved by an earlier run (allLevels may have been switched off)
+export function withCompanySettings(j) {
+  if (j.source !== SOURCE) return j;
+  const { allLevels, ...rest } = j;
+  return loadList().find((c) => c.name === j.company)?.allLevels ? { ...rest, allLevels: true } : rest;
+}
+
 // One source entry for all companies; a failing company is logged and skipped, not fatal.
 export async function companies() {
   const list = loadList();

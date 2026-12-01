@@ -11,6 +11,10 @@ test('on-site jobs are kept only in Osijek', () => {
   assert.equal(hr('Student - rad u trgovini', 'Zagreb', { studentSource: true }).keep, false);
   assert.equal(hr('Junior developer', 'Zagreb, Osijek').keep, true, 'multi-city listing that includes Osijek');
   assert.equal(hr('Junior developer', 'Đakovo').keep, false);
+  // "Osijek-Baranja" is the county name: LinkedIn put a Slovak job in "Trnava, Osijek-Baranja, Croatia"
+  assert.equal(hr('Brigádnik DBPŠ/DPČ (študenti a dohodári)', 'Trnava, Osijek-Baranja, Croatia').keep, false);
+  assert.equal(hr('Student job', 'Osijek, Osijek-Baranja, Croatia').keep, true);
+  assert.equal(hr('Student job', 'Osijek-Baranja, Croatia').keep, true, 'county only');
 });
 
 test('remote jobs are kept anywhere, hybrid counts as on-site', () => {
@@ -29,6 +33,10 @@ test('international: only entry-level IT in open or English-speaking markets', (
   assert.equal(intl('Junior Software Engineer', 'Worldwide').keep, true);
   assert.equal(intl('Software Engineer Intern', 'United Kingdom').region, 'english');
   assert.equal(intl('Junior Software Engineer', 'France').keep, false, 'region-restricted');
+  // UK/US-city "remote" internships need residence there (real LinkedIn rows)
+  assert.equal(intl('Software Engineering Internship', 'Remote · Dundee, Scotland, United Kingdom').keep, false);
+  assert.equal(intl('Junior Software Engineer', 'Remote · London Area, United Kingdom').keep, false);
+  assert.equal(intl('Junior Software Engineer', 'Remote (Europe)').keep, true);
   assert.equal(intl('Senior Software Engineer', 'Worldwide').keep, false);
   assert.equal(intl('Junior Account Executive', 'Worldwide').keep, false, 'not IT');
 });
@@ -53,10 +61,13 @@ test('regressions from real scrapes', () => {
   assert.equal(intl('Backend Engineer', 'Worldwide', { description: 'You will mentor junior engineers.' }).keep, false);
   // on Croatian boards part-time still counts
   assert.equal(hr('Prodavač - pola radnog vremena', 'Osijek').keep, true);
-  // always-open talent pool posts are not jobs
-  assert.equal(hr('Join Our Talent Community', 'Osijek', { allLevels: true }).keep, false);
-  assert.equal(hr('Pridružite se našoj bazi kandidata za radnike u proizvodnji!', 'Osijek', { allLevels: true }).keep, false);
-  assert.equal(hr('Open Application (job/internship)', 'Zagreb/Osijek').keep, true, 'open internship applications stay');
+  // always-open "send your CV" posts are tagged for their own tab, not mixed into the job list
+  assert.equal(hr('Join Our Talent Community', 'Osijek', { allLevels: true }).openApp, true);
+  assert.equal(hr('Pridružite se našoj bazi kandidata za radnike u proizvodnji!', 'Osijek', { allLevels: true }).openApp, true);
+  assert.equal(hr('Pridružite se našoj bazi kandidata za radnike u proizvodnji!', 'Osijek').keep, false, 'still needs to pass the normal rules');
+  const gideon = hr('Open Application (job/internship)', 'Zagreb/Osijek');
+  assert.equal(gideon.keep && gideon.openApp, true, 'open internship applications stay, in their own tab');
+  assert.equal('openApp' in hr('Junior developer', 'Osijek', { openApp: true }), false, 'recomputed, never carried over');
 });
 
 test('company jobs without allLevels: only trainee / junior / student posts', () => {
@@ -90,5 +101,7 @@ test('work mode read from LinkedIn job descriptions', () => {
   assert.equal(workMode('Location: Zagreb, Split'), 'onsite');
   assert.equal(workMode('This is a fully remote role, work from anywhere in Europe.'), 'remote');
   assert.equal(workMode('Location: Remote (EU)'), 'remote');
-  assert.equal(workMode('We are looking for a junior Python developer.'), 'remote', 'no evidence → trust the label');
+  assert.equal(workMode('We are looking for a junior Python developer.'), 'onsite', 'the ad must say remote itself');
+  assert.equal(workMode('Tražimo studente za rad u našoj trgovini JYSK.'), 'onsite', 'store job labelled remote by LinkedIn');
+  assert.equal(workMode('Mogućnost rada od kuće ili na daljinu.'), 'remote');
 });

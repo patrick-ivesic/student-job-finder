@@ -91,7 +91,7 @@ export async function linkedin({ dry = false, delay = 4000, dataDir = 'data' } =
     ...['student', 'praksa', 'junior'].map((k) => ({ k, loc: 'Osijek, Osijek-Baranja, Croatia', market: 'hr' })),
     ...['student', 'junior'].map((k) => ({ k, loc: 'Croatia', remote: true, market: 'hr' })),
     ...['junior developer', 'software engineer intern'].map((k) => ({ k, loc: 'European Union', remote: true, market: 'intl' })),
-    ...['junior developer', 'software intern'].map((k) => ({ k, loc: 'United Kingdom', remote: true, market: 'intl' })),
+    // no UK searches: UK "remote" internships are tied to a UK city and need UK residence
   ];
   const jobs = [];
   let searched = 0;
@@ -134,17 +134,20 @@ const MAX_FETCH = 25;
 const STRONG_REMOTE = /\b(fully remote|100\s?% remote|remote[- ]first|work from anywhere|work from home|potpuno remote|rad od kuće|rad na daljinu)\b/i;
 const ON_SITE = /\b(hybrid|hibrid\w*|in[- ]office|on[- ]?site|in[- ]person|office[- ]based|days? (a|per) week (in|at|from) (the |our )?(office|hub|hq)|(based|located) (in|at|out of) our .{0,30}(office|hub|hq|headquarters)|relocat\w+)\b|\blocation:\s*(?!remote)[A-ZČĆŽŠĐ]/i;
 
+const SAYS_REMOTE = /\b(remote\w*|work(ing)? from (home|anywhere)|home[- ]?office|telecommut\w*|od kuće|na daljinu|daljinski)\b/i;
+
+// The ad itself must say remote: LinkedIn's label alone let store and office jobs through ("Studentski posao u JYSKu").
 export function workMode(text) {
-  const onsite = ON_SITE.test(text);
   if (STRONG_REMOTE.test(text) && !/\b(hybrid|hibrid)/i.test(text)) return 'remote';
-  return onsite ? 'onsite' : 'remote';   // no evidence against LinkedIn's label → trust it
+  return SAYS_REMOTE.test(text) && !ON_SITE.test(text) ? 'remote' : 'onsite';
 }
+const VERDICT_VERSION = 2;   // bump when workMode changes, so cached verdicts are re-checked
 
 async function verifyWorkMode(jobs, { delay, dataDir, blocked = false }) {
   const VERDICTS = path.join(dataDir, 'linkedin-verdicts.json');
   let cache = {};
   try { cache = JSON.parse(fs.readFileSync(VERDICTS, 'utf8')); } catch {}
-  for (const [id, v] of Object.entries(cache)) if (Date.now() - new Date(v.at) > 60 * 864e5) delete cache[id];
+  for (const [id, v] of Object.entries(cache)) if (Date.now() - new Date(v.at) > 60 * 864e5 || v.v !== VERDICT_VERSION) delete cache[id];
   let fetched = 0;
   const out = [];
   for (const j of jobs) {
@@ -157,7 +160,7 @@ async function verifyWorkMode(jobs, { delay, dataDir, blocked = false }) {
         const $ = cheerio.load(await get(`https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${j.id.slice(3)}`));
         const text = clean($('.show-more-less-html__markup').text());
         if (!text) continue;
-        cache[j.id] = { mode: workMode(text), at: new Date().toISOString(), desc: text.slice(0, 500) };
+        cache[j.id] = { v: VERDICT_VERSION, mode: workMode(text), at: new Date().toISOString(), desc: text.slice(0, 500) };
         fetched++;
       } catch (e) { if (e.status === 429) blocked = true; continue; }
     }

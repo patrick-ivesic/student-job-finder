@@ -8,16 +8,24 @@ const ageDays = (iso, now) => (now - new Date(iso)) / DAY;
 export const jobKey = (j) => `${j.title}|${j.company || ''}`.toLowerCase().normalize('NFD')
   .replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^\p{L}\p{N}|]/gu, '');
 
+// Company names vary between posts ("MJ Quinn" vs "M J QUINN INTEGRATED SERVICES LIMITED"): drop legal suffixes,
+// then treat one name starting with the other as the same company.
+const companyKey = (c = '') => jobKey({ title: '', company: c.replace(/\b(limited|ltd|llc|plc|inc|gmbh|ag|d\.?\s?o\.?\s?o|j\.?\s?d\.?\s?o\.?\s?o|obrt)\b\.?/gi, '') }).slice(1);
+const sameCompany = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
 // Classify raw postings, drop rejected ones and duplicates (first source wins).
 export function filterAndDedupe(raw) {
   const byId = new Map();
-  const keys = new Set();
+  const byTitle = new Map();   // title key -> company keys already kept
   for (const r of raw) {
     if (!r.title || !r.url) continue;
     const { keep, ...j } = classify(r);
-    if (!keep || byId.has(j.id) || keys.has(jobKey(j))) continue;
+    if (!keep || byId.has(j.id)) continue;
+    const t = jobKey({ title: j.title, company: '' });
+    const c = companyKey(j.company);
+    if ((byTitle.get(t) || []).some((k) => sameCompany(k, c))) continue;
     byId.set(j.id, j);
-    keys.add(jobKey(j));
+    byTitle.set(t, [...(byTitle.get(t) || []), c]);
   }
   return byId;
 }
@@ -25,14 +33,16 @@ export function filterAndDedupe(raw) {
 // Merge this run with the previous jobs.json. A job that disappeared stays for 7 days (manual paste-ins 30),
 // or indefinitely while its source is failing, so an outage doesn't wipe the list.
 // Carried-over jobs are re-classified, so a rule fix removes old false positives on the next run.
-export function mergeHistory(current, previous, { failedSources = new Set(), now = Date.now() } = {}) {
+// `refresh` re-applies today's per-source settings first (e.g. a company that no longer opts into allLevels).
+// `scrapedIds`: every id a source returned this run. A job still listed but now rejected by the rules goes at once.
+export function mergeHistory(current, previous, { failedSources = new Set(), now = Date.now(), refresh = (j) => j, scrapedIds = new Set() } = {}) {
   const nowIso = new Date(now).toISOString();
   const old = new Map(previous.map((j) => [j.id, j]));
   const merged = [...current.values()].map((j) => ({ ...j, firstSeen: old.get(j.id)?.firstSeen || nowIso, lastSeen: nowIso }));
   for (const j of previous) {
-    if (current.has(j.id)) continue;
+    if (current.has(j.id) || scrapedIds.has(j.id)) continue;
     if (!(ageDays(j.lastSeen, now) < (j.source === 'manual' ? 30 : 7) || failedSources.has(j.source))) continue;
-    const { keep, ...again } = classify(j);
+    const { keep, ...again } = classify(refresh(j));
     if (keep) merged.push(again);
   }
   return merged.sort((a, b) => b.score - a.score || (b.posted || b.firstSeen).localeCompare(a.posted || a.firstSeen));
