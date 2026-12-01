@@ -22,6 +22,7 @@ Student jobs in Osijek are scattered across job boards, LinkedIn, company career
 - **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources
 - **Push notifications** via [ntfy](https://ntfy.sh): one per new job, held overnight during quiet hours, a daily 09:00 summary, and an alert when a source breaks
 - **Add a job:** paste a Facebook/Instagram post into the app (or share it to a private ntfy topic) and it becomes a job card
+- **Job details:** tap a job to see a short description, pay and job type, read once from the ad's own page (schema.org `JobPosting` data) and cached
 - **PWA:** installable on Android/iOS, works offline, compact list with new-since-last-visit markers, combinable filters (e.g. IT + Remote), best-match or newest sort, saved / applied / hidden lists per device
 
 ## How it works
@@ -57,6 +58,7 @@ scraper/
   pipeline.js       pure steps: dedupe, merge with history, quiet hours, push queue, health alerts
   classify.js       location / remote / IT / entry-level rules and scoring
   ntfy.js           push notifications + paste-in inbox
+  details.js        job details (summary, pay, type) from each ad's page, fetched once and cached
   companies.json    company career pages to watch
   sources/          one module per group of job sites
 site/               the PWA (index.html, app.js, styles.css, sw.js)
@@ -68,7 +70,7 @@ data/               jobs.json + scraper state (stored on the `data` branch)
 ## Run locally
 ```bash
 npm install
-npm test                  # 31 tests, offline, about 1 s
+npm test                  # 36 tests, offline, about 1 s
 npm run scrape -- --dry   # scrape once into data/jobs.json, no notifications or state changes
 npm run dev               # http://localhost:5173
 ```
@@ -76,6 +78,7 @@ npm run dev               # http://localhost:5173
 ## Testing
 - **Rules** ([classify.test.js](test/classify.test.js)): Osijek / remote / hybrid logic, IT and seniority detection, plus a regression test for every false positive found in real scrapes.
 - **Pipeline** ([pipeline.test.js](test/pipeline.test.js)): dedupe across boards, history merge and expiry, outage handling, quiet hours, push queue, source-down alerts.
+- **Details** ([details.test.js](test/details.test.js)): JSON-LD and meta-description parsing, entity decoding, fetch-once caching and the per-run cap.
 - **Parsers** ([sources.test.js](test/sources.test.js)): `fetch` is stubbed with trimmed copies of each site's markup, so a changed selector fails a test instead of silently returning nothing. Also covers LinkedIn's 429 handling and the ntfy paste-in inbox.
 
 ## Add a company

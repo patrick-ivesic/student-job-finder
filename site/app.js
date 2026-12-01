@@ -9,9 +9,8 @@ const store = {
 const marks = store.get('marks', {});            // id -> { saved, applied, hidden }
 const lastVisit = store.get('lastVisit', 0);
 const FILTERS = ['it', 'osijek', 'remote', 'hr', 'intl', 'new'];
-const VIEWS = ['all', 'saved', 'applied', 'hidden'];
 let active = new Set(store.get('filters', []).filter((f) => FILTERS.includes(f)));
-let view = VIEWS.includes(store.get('view')) ? store.get('view') : 'all';
+let view = 'all';   // always open on the job list; filters and sort are remembered
 let sort = store.get('sort', 'best') === 'newest' ? 'newest' : 'best';
 let data = { jobs: [] };
 
@@ -58,36 +57,63 @@ function visibleJobs() {
 const icon = (act, on, label, onText, offText) =>
   `<button class="icon${on ? ' on' : ''}" data-act="${act}" aria-pressed="${!!on}" aria-label="${label}" title="${label}">${on ? onText : offText}</button>`;
 
+const expanded = new Set();   // ids of rows showing details (not remembered: the list starts compact)
+const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '');
+
+function details(j, url) {
+  const facts = [
+    j.salary && ['Pay', j.salary],
+    j.jobType && ['Type', j.jobType],
+    ['Where', j.remote ? `Remote${j.location && !/^remote/i.test(j.location) ? ` · ${j.location}` : ''}` : j.location],
+    j.posted && ['Posted', fmtDate(j.posted)],
+  ].filter((f) => f && f[1]);
+  return `<div class="job-details" id="d-${esc(j.id)}">
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <p class="summary-text">${j.summary ? esc(j.summary) : '<span class="muted">This site doesn’t share a description. Open the ad for the full post.</span>'}</p>
+    <div class="detail-actions">
+      <a class="open-btn" href="${url}" target="_blank" rel="noopener">Open job ↗</a>
+      <span class="muted">on ${esc(j.source === 'company careers' ? `${j.company} careers` : j.source)}</span>
+    </div>
+  </div>`;
+}
+
 function row(j) {
   const m = marks[j.id] || {};
   const url = esc(safeUrl(j.url));
+  const open = expanded.has(j.id);
   const where = j.remote ? 'Remote' : (j.location || 'Osijek');
   const tags = [
     isNew(j) && '<span class="tag new">New</span>',
     j.it && '<span class="tag it">IT</span>',
     j.remote ? '<span class="tag">Remote</span>' : j.osijek && '<span class="tag">Osijek</span>',
     j.market === 'intl' && `<span class="tag">${j.region === 'english' ? 'UK/US market' : 'International'}</span>`,
+    j.jobType && /part|intern/i.test(j.jobType) && `<span class="tag">${esc(j.jobType.split(',')[0])}</span>`,
     j.salary && `<span class="tag money">${esc(j.salary)}</span>`,
   ].filter(Boolean).join('');
-  return `<li class="job${isNew(j) ? ' is-new' : ''}${m.applied ? ' applied' : ''}" data-id="${esc(j.id)}">
-    <div class="job-main">
-      <h2><a href="${url}" target="_blank" rel="noopener">${esc(j.title)}</a></h2>
-      <p class="meta">${[j.company, where, ago(shownDate(j)), j.source].filter(Boolean).map(esc).join(' · ')}</p>
-      ${tags ? `<div class="tags">${tags}</div>` : ''}
+  return `<li class="job${isNew(j) ? ' is-new' : ''}${m.applied ? ' applied' : ''}${open ? ' open' : ''}" data-id="${esc(j.id)}">
+    <div class="job-head">
+      <div class="job-main">
+        <h2><button class="job-toggle" type="button" aria-expanded="${open}" aria-controls="d-${esc(j.id)}">${esc(j.title)}</button></h2>
+        <p class="meta">${[j.company, where, ago(shownDate(j))].filter(Boolean).map(esc).join(' · ')}</p>
+        ${tags ? `<div class="tags">${tags}</div>` : ''}
+      </div>
+      <div class="job-actions">
+        ${icon('saved', m.saved, m.saved ? 'Unsave' : 'Save', '★', '☆')}
+        ${icon('applied', m.applied, m.applied ? 'Mark as not applied' : 'Mark as applied', '✓', '✓')}
+        ${icon('hidden', m.hidden, m.hidden ? 'Unhide' : 'Hide', '↺', '✕')}
+      </div>
     </div>
-    <div class="job-actions">
-      ${icon('saved', m.saved, m.saved ? 'Unsave' : 'Save', '★', '☆')}
-      ${icon('applied', m.applied, m.applied ? 'Mark as not applied' : 'Mark as applied', '✓', '✓')}
-      ${icon('hidden', m.hidden, m.hidden ? 'Unhide' : 'Hide', '↺', '✕')}
-    </div></li>`;
+    ${open ? details(j, url) : ''}</li>`;
 }
 
 function render() {
   const jobs = visibleJobs();
   $('#count').textContent = `${jobs.length} job${jobs.length === 1 ? '' : 's'}`;
   $('#empty').hidden = jobs.length > 0;
-  $('#empty').textContent = view === 'hidden' ? 'No hidden jobs. Hide one with ✕ to move it here.'
-    : view !== 'all' ? `Nothing ${view} yet.` : 'No jobs match these filters.';
+  const filtered = active.size > 0 || $('#q').value.trim();
+  $('#empty').innerHTML = filtered ? `No ${view === 'all' ? '' : `${view} `}jobs match these filters. <button type="button" class="link" id="reset">Clear filters</button>`
+    : view === 'hidden' ? 'No hidden jobs. Hide one with ✕ to move it here.'
+    : view !== 'all' ? `Nothing ${view} yet.` : 'No jobs right now. New ones arrive every 30 minutes.';
   let html = '';
   let dividerDone = sort !== 'newest' || !jobs.some(isNew);
   for (const j of jobs) {
@@ -121,9 +147,18 @@ function syncControls() {
 const update = () => { syncControls(); render(); };
 
 $('#list').addEventListener('click', (e) => {
+  const job = e.target.closest('.job');
+  if (!job || e.target.closest('a')) return;
+  const id = job.dataset.id;
   const act = e.target.closest('button')?.dataset.act;
-  if (!act) return;
-  const id = e.target.closest('.job').dataset.id;
+  if (!act) {
+    // tap anywhere on the row (not on a link or icon) → expand / collapse details
+    if (!e.target.closest('.job-main')) return;
+    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+    render();
+    document.querySelector(`.job[data-id="${CSS.escape(id)}"] .job-toggle`)?.focus({ preventScroll: true });
+    return;
+  }
   marks[id] = { ...marks[id], [act]: !marks[id]?.[act] };
   store.set('marks', marks);
   update();
@@ -141,7 +176,11 @@ $('#views').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   view = b.dataset.v;
-  store.set('view', view);
+  update();
+});
+$('#empty').addEventListener('click', (e) => {
+  if (e.target.id !== 'reset') return;
+  active.clear(); $('#q').value = ''; store.set('filters', []);
   update();
 });
 $('#sort').addEventListener('change', (e) => { sort = e.target.value; store.set('sort', sort); render(); });
