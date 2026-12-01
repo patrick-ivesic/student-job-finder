@@ -62,7 +62,13 @@ function matchesFilters(j) {
   for (const f of active) (groups[FILTERS[f].group] ||= []).push(f);   // same group = OR, groups = AND
   return Object.values(groups).every((fs) => fs.some((f) => FILTERS[f].test(j)));
 }
-const inView = (j) => { const m = marks[j.id] || {}; return view === 'all' ? !m.hidden : m[view]; };
+// "Poslovi" = real openings; "Otvorene prijave" = always-open "send us your CV" posts
+const inView = (j) => {
+  const m = marks[j.id] || {};
+  if (view === 'all') return !m.hidden && !j.openApp;
+  if (view === 'open') return !m.hidden && j.openApp;
+  return m[view];
+};
 function visibleJobs() {
   const q = $('#q').value.trim().toLowerCase();
   const jobs = data.jobs.filter((j) => inView(j) && matchesFilters(j) &&
@@ -118,6 +124,7 @@ const EMPTY = {
   saved: 'Još nema spremljenih poslova. Otvori posao i klikni „Spremi”.',
   applied: 'Ovdje će biti poslovi na koje si se prijavio/la.',
   hidden: 'Nema skrivenih poslova.',
+  open: 'Trenutno nema otvorenih prijava. Ovdje se pojavljuju tvrtke koje stalno primaju životopise.',
 };
 function render() {
   const jobs = visibleJobs();
@@ -125,10 +132,13 @@ function render() {
   const filtered = active.size > 0 || $('#q').value.trim();
   $('#empty').hidden = jobs.length > 0;
   $('#empty').innerHTML = filtered ? 'Nijedan posao ne odgovara filterima. <button type="button" class="link" data-clear>Očisti filtere</button>' : EMPTY[view];
-  $('#count').textContent = filtered || view !== 'all' ? poslova(jobs.length) : 'Svi poslovi';   // the headline already shows the total
+  const narrowed = filtered || view !== 'all';
+  const total = data.jobs.filter((j) => !marks[j.id]?.hidden && !j.openApp).length;
+  $('#count').textContent = narrowed ? `od ${total} ukupno` : 'Svi poslovi';   // the headline shows the number in the list
 
   const counts = { saved: 0, applied: 0, hidden: 0 };
   for (const j of data.jobs) for (const k in counts) if (marks[j.id]?.[k]) counts[k]++;   // only jobs still listed
+  counts.open = data.jobs.filter((j) => j.openApp && !marks[j.id]?.hidden).length;
   $$('#tabs [data-v]').forEach((b) => {
     b.setAttribute('aria-current', b.dataset.v === view ? 'page' : 'false');
     const n = counts[b.dataset.v];
@@ -138,9 +148,9 @@ function render() {
   $$('[data-sort]').forEach((b) => b.setAttribute('aria-checked', b.dataset.sort === sort));
 
   if (data.updated) {
-    const fresh = data.jobs.filter((j) => isNew(j) && !marks[j.id]?.hidden).length;
-    const visible = data.jobs.filter((j) => !marks[j.id]?.hidden).length;
-    $('#headline').innerHTML = fresh && lastVisit ? `${esc(poslova(fresh))} <em>novo</em>` : esc(poslova(visible));
+    const fresh = data.jobs.filter((j) => isNew(j) && !marks[j.id]?.hidden && !j.openApp).length;
+    $('#headline').innerHTML = narrowed ? esc(poslova(jobs.length))   // follows filters, search and tabs
+      : fresh && lastVisit ? `${esc(poslova(fresh))} <em>novo</em>` : esc(poslova(total));
     const min = Math.round((Date.now() - new Date(data.updated)) / 6e4);
     $('#updated').textContent = `Ažurirano ${min < 1 ? 'upravo' : min < 60 ? `prije ${min} min` : when(data.updated)} · studentski, IT i remote poslovi`;
   }
