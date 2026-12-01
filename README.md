@@ -22,8 +22,8 @@ Student jobs in Osijek are scattered across job boards, LinkedIn, company career
 - **Ranking:** IT and Croatian jobs first, then by freshness; duplicates removed across sources
 - **Push notifications** via [ntfy](https://ntfy.sh): one per new job, held overnight during quiet hours, a daily 09:00 summary, and an alert when a source breaks
 - **Add a job:** paste a Facebook/Instagram post into the app (or share it to a private ntfy topic) and it becomes a job card
-- **Job details:** tap a job to see a short description, pay and job type, read once from the ad's own page (schema.org `JobPosting` data) and cached
-- **PWA:** installable on Android/iOS, works offline, compact list with new-since-last-visit markers, combinable filters (e.g. IT + Remote), best-match or newest sort, saved / applied / hidden lists per device
+- **Job details:** tap a job and a bottom sheet shows a short description, pay and job type, read once from the ad's own page (schema.org `JobPosting` data) and cached
+- **Native-feeling PWA:** installable on Android/iOS and works offline. iOS-style grouped list with a large title, translucent bars and a tab bar (Jobs / Saved / Applied / Hidden); swipe a job right to save or left to hide, with an Undo toast; drag-to-dismiss sheets; combinable filters (e.g. IT + Remote) and best-match or newest sort. Motion follows Apple's fluid-interface guidelines (1:1 tracking, flick velocity, iOS drawer curve) and respects reduced-motion / reduced-transparency settings
 
 ## How it works
 ```mermaid
@@ -47,7 +47,7 @@ Every source is isolated: if one fails, the run continues, the app shows which s
 | Classification | Regex rule engine with Croatian + English keywords ([classify.js](scraper/classify.js)) |
 | Pipeline | Pure, unit-tested steps: dedupe, merge, quiet hours, push queue, source health ([pipeline.js](scraper/pipeline.js)) |
 | Automation | GitHub Actions (cron, data branch, Pages deploy) |
-| Frontend | Vanilla JS PWA, service worker, `localStorage`, light/dark theme |
+| Frontend | Vanilla JS PWA, no framework or dependencies: Pointer Events gestures, `<dialog>` sheets, service worker, `localStorage`, light/dark |
 | Notifications | ntfy.sh JSON publish API |
 | Tests | `node:test`, offline parser tests against saved fixtures |
 

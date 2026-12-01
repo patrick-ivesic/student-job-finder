@@ -1,7 +1,8 @@
 // Network-first for everything same-origin, falling back to the cache when offline.
 // (Cache-first served stale CSS/icons after each deploy until the cache name was bumped by hand.)
-const CACHE = 'sjf-v6';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', 'jobs.json'];
+const CACHE = 'sjf-v8';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', 'jobs.json',
+  'fonts/barlow-condensed-latin-800-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))));

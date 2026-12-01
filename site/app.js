@@ -1,3 +1,4 @@
+// Studentski poslovi Osijek: one page, plain clicks, no framework.
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 // localStorage can throw (private mode, blocked storage): the app still works, it just forgets.
@@ -8,44 +9,60 @@ const store = {
 
 const marks = store.get('marks', {});            // id -> { saved, applied, hidden }
 const lastVisit = store.get('lastVisit', 0);
-const FILTERS = ['it', 'osijek', 'remote', 'hr', 'intl', 'new'];
-let active = new Set(store.get('filters', []).filter((f) => FILTERS.includes(f)));
-let view = 'all';   // always open on the job list; filters and sort are remembered
+const FILTERS = {
+  it: { group: 'type', test: (j) => j.it },
+  osijek: { group: 'where', test: (j) => j.osijek && !j.remote },
+  remote: { group: 'where', test: (j) => j.remote },
+  hr: { group: 'market', test: (j) => j.market === 'hr' },
+  intl: { group: 'market', test: (j) => j.market === 'intl' },
+  new: { group: 'new', test: (j) => isNew(j) },
+};
+let active = new Set(store.get('filters', []).filter((f) => f in FILTERS));
 let sort = store.get('sort', 'best') === 'newest' ? 'newest' : 'best';
+let view = 'all';
+let open = null;          // id of the expanded card
 let data = { jobs: [] };
 
+// ---------- helpers ----------
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Job links come from scraped pages: only allow http(s), never javascript: or data: URLs.
 const safeUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : '#'; } catch { return '#'; } };
-const ago = (iso) => {
-  if (!iso) return '';
-  const h = (Date.now() - new Date(iso)) / 36e5;
-  if (h < 1) return 'now';
-  if (h < 24) return `${Math.round(h)}h`;
-  const d = Math.round(h / 24);
-  return d < 60 ? `${d}d` : `${Math.round(d / 30)}mo`;
-};
+// Croatian plurals: 1 posao, 2–4 posla, 5+ poslova (21 posao, 22 posla, 25 poslova)
+const pr = new Intl.PluralRules('hr');
+const poslova = (n) => `${n} ${{ one: 'posao', few: 'posla' }[pr.select(n)] || 'poslova'}`;
 const isNew = (j) => new Date(j.firstSeen) > lastVisit;
-// when the app noticed it, or when it was posted if that's earlier (a 2-year-old evergreen ad isn't "new")
+// when the app noticed it, or when it was posted if earlier (a 2-year-old evergreen ad isn't "new")
 const shownDate = (j) => [j.posted, j.firstSeen].filter(Boolean).sort()[0];
+const DAY = 864e5;
+const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+// Relative while recent, a real date after a week
+function when(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const h = (Date.now() - d) / 36e5;
+  const days = Math.round((startOfDay(new Date()) - startOfDay(d)) / DAY);
+  if (h < 1) return 'upravo';
+  if (days === 0) return `prije ${Math.floor(h)} h`;
+  if (days === 1) return 'jučer';
+  if (days < 7) return `prije ${days} dana`;
+  return d.toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
+}
+const JOB_TYPES = { 'Full-time': 'Puno radno vrijeme', 'Part-time': 'Nepuno radno vrijeme', Internship: 'Praksa',
+  Temporary: 'Privremeno', Contract: 'Ugovor', Volunteer: 'Volontiranje' };
+const jobType = (t = '') => t.split(', ').map((x) => JOB_TYPES[x] || x).join(', ');
+const sourceName = (j) => (j.source === 'company careers' ? `Karijere ${j.company}` : j.source);
+// Logo saved by the scraper (same origin), else the company's initial on a tint
+const logo = (j) => (j.logo
+  ? `<img class="logo" src="${esc(j.logo)}" alt="" loading="lazy" width="44" height="44">`
+  : `<span class="logo logo-letter" aria-hidden="true">${esc((j.company || j.title || '?').trim()[0].toUpperCase())}</span>`);
 
-const tests = {
-  it: (j) => j.it, osijek: (j) => j.osijek && !j.remote, remote: (j) => j.remote,
-  hr: (j) => j.market === 'hr', intl: (j) => j.market === 'intl', new: isNew,
-};
-const groupOf = (f) => document.querySelector(`#filters [data-f="${f}"]`)?.dataset.g || f;
-
-// Same group = OR, different groups = AND
+// ---------- filtering ----------
 function matchesFilters(j) {
   const groups = {};
-  for (const f of active) (groups[groupOf(f)] ||= []).push(f);
-  return Object.values(groups).every((fs) => fs.some((f) => tests[f](j)));
+  for (const f of active) (groups[FILTERS[f].group] ||= []).push(f);   // same group = OR, groups = AND
+  return Object.values(groups).every((fs) => fs.some((f) => FILTERS[f].test(j)));
 }
-const inView = (j) => {
-  const m = marks[j.id] || {};
-  return view === 'all' ? !m.hidden : m[view];
-};
-
+const inView = (j) => { const m = marks[j.id] || {}; return view === 'all' ? !m.hidden : m[view]; };
 function visibleJobs() {
   const q = $('#q').value.trim().toLowerCase();
   const jobs = data.jobs.filter((j) => inView(j) && matchesFilters(j) &&
@@ -54,181 +71,131 @@ function visibleJobs() {
   return jobs;   // jobs.json is already in best-match order
 }
 
-const icon = (act, on, label, onText, offText) =>
-  `<button class="icon${on ? ' on' : ''}" data-act="${act}" aria-pressed="${!!on}" aria-label="${label}" title="${label}">${on ? onText : offText}</button>`;
-
-const expanded = new Set();   // ids of rows showing details (not remembered: the list starts compact)
-const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('hr-HR', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '');
-
-function details(j, url) {
-  const facts = [
-    j.salary && ['Pay', j.salary],
-    j.jobType && ['Type', j.jobType],
-    ['Where', j.remote ? `Remote${j.location && !/^remote/i.test(j.location) ? ` · ${j.location}` : ''}` : j.location],
-    j.posted && ['Posted', fmtDate(j.posted)],
-  ].filter((f) => f && f[1]);
-  return `<div class="job-details" id="d-${esc(j.id)}">
-    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    <p class="summary-text">${j.summary ? esc(j.summary) : '<span class="muted">This site doesn’t share a description. Open the ad for the full post.</span>'}</p>
-    <div class="detail-actions">
-      <a class="open-btn" href="${url}" target="_blank" rel="noopener">Open job ↗</a>
-      <span class="muted">on ${esc(j.source === 'company careers' ? `${j.company} careers` : j.source)}</span>
-    </div>
-  </div>`;
-}
-
-function row(j) {
+// ---------- rendering ----------
+function card(j) {
   const m = marks[j.id] || {};
-  const url = esc(safeUrl(j.url));
-  const open = expanded.has(j.id);
-  const where = j.remote ? 'Remote' : (j.location || 'Osijek');
+  const isOpen = open === j.id;
+  const where = j.remote ? 'Na daljinu' : (j.location || 'Osijek');
   const tags = [
-    isNew(j) && '<span class="tag new">New</span>',
-    j.it && '<span class="tag it">IT</span>',
-    j.remote ? '<span class="tag">Remote</span>' : j.osijek && '<span class="tag">Osijek</span>',
-    j.market === 'intl' && `<span class="tag">${j.region === 'english' ? 'UK/US market' : 'International'}</span>`,
-    j.jobType && /part|intern/i.test(j.jobType) && `<span class="tag">${esc(j.jobType.split(',')[0])}</span>`,
-    j.salary && `<span class="tag money">${esc(j.salary)}</span>`,
+    isNew(j) && '<span class="tag tag-new">Novo</span>',
+    j.it && '<span class="tag">IT</span>',
+    j.salary && `<span class="tag">${esc(j.salary)}</span>`,
+    m.saved && '<span class="tag tag-mark">Spremljeno</span>',
+    m.applied && '<span class="tag tag-mark">Prijavljeno</span>',
   ].filter(Boolean).join('');
-  return `<li class="job${isNew(j) ? ' is-new' : ''}${m.applied ? ' applied' : ''}${open ? ' open' : ''}" data-id="${esc(j.id)}">
-    <div class="job-head">
-      <div class="job-main">
-        <h2><button class="job-toggle" type="button" aria-expanded="${open}" aria-controls="d-${esc(j.id)}">${esc(j.title)}</button></h2>
-        <p class="meta">${[j.company, where, ago(shownDate(j))].filter(Boolean).map(esc).join(' · ')}</p>
-        ${tags ? `<div class="tags">${tags}</div>` : ''}
+  const facts = [
+    j.salary && ['Plaća', j.salary],
+    j.jobType && ['Vrsta', jobType(j.jobType)],
+    ['Mjesto', where],
+    shownDate(j) && ['Objavljeno', when(shownDate(j))],
+  ].filter((f) => f && f[1]);
+  return `<li class="card${isOpen ? ' open' : ''}${m.applied ? ' applied' : ''}" data-id="${esc(j.id)}">
+    <button class="card-head" type="button" aria-expanded="${isOpen}">
+      ${logo(j)}
+      <span class="card-main">
+        <span class="card-title">${esc(j.title)}</span>
+        <span class="card-sub">${esc([j.company, where].filter(Boolean).join(' · '))}</span>
+        ${tags ? `<span class="tags">${tags}</span>` : ''}
+      </span>
+      <span class="card-age">${esc(when(shownDate(j)))}</span>
+    </button>
+    ${isOpen ? `<div class="details">
+      <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <p class="summary">${j.summary ? esc(j.summary) : 'Ova stranica ne daje opis. Otvori oglas za sve detalje.'}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="${esc(safeUrl(j.url))}" target="_blank" rel="noopener">Otvori oglas ↗</a>
+        <button type="button" class="btn" data-mark="saved" aria-pressed="${!!m.saved}">${m.saved ? 'Spremljeno ✓' : 'Spremi'}</button>
+        <button type="button" class="btn" data-mark="applied" aria-pressed="${!!m.applied}">${m.applied ? 'Prijavljeno ✓' : 'Prijavio/la sam se'}</button>
+        <button type="button" class="btn btn-quiet" data-mark="hidden" aria-pressed="${!!m.hidden}">${m.hidden ? 'Vrati na popis' : 'Sakrij'}</button>
       </div>
-      <div class="job-actions">
-        ${icon('saved', m.saved, m.saved ? 'Unsave' : 'Save', '★', '☆')}
-        ${icon('applied', m.applied, m.applied ? 'Mark as not applied' : 'Mark as applied', '✓', '✓')}
-        ${icon('hidden', m.hidden, m.hidden ? 'Unhide' : 'Hide', '↺', '✕')}
-      </div>
-    </div>
-    ${open ? details(j, url) : ''}</li>`;
+      <p class="source">Izvor: ${esc(sourceName(j))}</p>
+    </div>` : ''}
+  </li>`;
 }
 
+const EMPTY = {
+  all: 'Trenutno nema poslova. Novi stižu svakih 30 minuta.',
+  saved: 'Još nema spremljenih poslova. Otvori posao i klikni „Spremi”.',
+  applied: 'Ovdje će biti poslovi na koje si se prijavio/la.',
+  hidden: 'Nema skrivenih poslova.',
+};
 function render() {
   const jobs = visibleJobs();
-  $('#count').textContent = `${jobs.length} job${jobs.length === 1 ? '' : 's'}`;
-  $('#empty').hidden = jobs.length > 0;
+  $('#list').innerHTML = jobs.map(card).join('');
   const filtered = active.size > 0 || $('#q').value.trim();
-  $('#empty').innerHTML = filtered ? `No ${view === 'all' ? '' : `${view} `}jobs match these filters. <button type="button" class="link" id="reset">Clear filters</button>`
-    : view === 'hidden' ? 'No hidden jobs. Hide one with ✕ to move it here.'
-    : view !== 'all' ? `Nothing ${view} yet.` : 'No jobs right now. New ones arrive every 30 minutes.';
-  let html = '';
-  let dividerDone = sort !== 'newest' || !jobs.some(isNew);
-  for (const j of jobs) {
-    if (!dividerDone && !isNew(j)) { html += '<li class="divider" role="separator">Seen before</li>'; dividerDone = true; }
-    html += row(j);
+  $('#empty').hidden = jobs.length > 0;
+  $('#empty').innerHTML = filtered ? 'Nijedan posao ne odgovara filterima. <button type="button" class="link" data-clear>Očisti filtere</button>' : EMPTY[view];
+  $('#count').textContent = filtered || view !== 'all' ? poslova(jobs.length) : 'Svi poslovi';   // the headline already shows the total
+
+  const counts = { saved: 0, applied: 0, hidden: 0 };
+  for (const j of data.jobs) for (const k in counts) if (marks[j.id]?.[k]) counts[k]++;   // only jobs still listed
+  $$('#tabs [data-v]').forEach((b) => {
+    b.setAttribute('aria-current', b.dataset.v === view ? 'page' : 'false');
+    const n = counts[b.dataset.v];
+    b.dataset.count = n || '';
+  });
+  $$('#chips [data-f]').forEach((b) => b.setAttribute('aria-pressed', active.has(b.dataset.f)));
+  $$('[data-sort]').forEach((b) => b.setAttribute('aria-checked', b.dataset.sort === sort));
+
+  if (data.updated) {
+    const fresh = data.jobs.filter((j) => isNew(j) && !marks[j.id]?.hidden).length;
+    const visible = data.jobs.filter((j) => !marks[j.id]?.hidden).length;
+    $('#headline').innerHTML = fresh && lastVisit ? `${esc(poslova(fresh))} <em>novo</em>` : esc(poslova(visible));
+    const min = Math.round((Date.now() - new Date(data.updated)) / 6e4);
+    $('#updated').textContent = `Ažurirano ${min < 1 ? 'upravo' : min < 60 ? `prije ${min} min` : when(data.updated)} · studentski, IT i remote poslovi`;
   }
-  $('#list').innerHTML = html;
 }
 
-function syncControls() {
-  const counts = { all: 0, saved: 0, applied: 0, hidden: 0 };
-  for (const j of data.jobs) {
-    const m = marks[j.id] || {};
-    if (!m.hidden) counts.all++;
-    for (const k of ['saved', 'applied', 'hidden']) if (m[k]) counts[k]++;
-  }
-  $$('#filters [data-f]').forEach((b) => {
-    const on = active.has(b.dataset.f);
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on);
-  });
-  $('#clear').hidden = active.size === 0;
-  $$('#views [data-v]').forEach((b) => {
-    b.classList.toggle('on', b.dataset.v === view);
-    b.setAttribute('aria-pressed', b.dataset.v === view);
-    const label = { all: 'Jobs', saved: 'Saved', applied: 'Applied', hidden: 'Hidden' }[b.dataset.v];
-    b.textContent = counts[b.dataset.v] ? `${label} ${counts[b.dataset.v]}` : label;
-  });
-  $('#sort').value = sort;
-}
-const update = () => { syncControls(); render(); };
-
+// ---------- events ----------
 $('#list').addEventListener('click', (e) => {
-  const job = e.target.closest('.job');
-  if (!job || e.target.closest('a')) return;
-  const id = job.dataset.id;
-  const act = e.target.closest('button')?.dataset.act;
-  if (!act) {
-    // tap anywhere on the row (not on a link or icon) → expand / collapse details
-    if (!e.target.closest('.job-main')) return;
-    if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+  const li = e.target.closest('.card');
+  if (!li) return;
+  const id = li.dataset.id;
+  const mark = e.target.closest('[data-mark]');
+  if (mark) {
+    marks[id] = { ...marks[id], [mark.dataset.mark]: !marks[id]?.[mark.dataset.mark] };
+    store.set('marks', marks);
     render();
-    document.querySelector(`.job[data-id="${CSS.escape(id)}"] .job-toggle`)?.focus({ preventScroll: true });
     return;
   }
-  marks[id] = { ...marks[id], [act]: !marks[id]?.[act] };
-  store.set('marks', marks);
-  update();
+  if (e.target.closest('.card-head')) {
+    open = open === id ? null : id;
+    render();
+    $(`.card[data-id="${CSS.escape(id)}"] .card-head`)?.focus({ preventScroll: true });
+  }
 });
-$('#filters').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
+$('#chips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-f]');
   if (!b) return;
-  if (b.id === 'clear') active.clear();
-  else if (active.has(b.dataset.f)) active.delete(b.dataset.f);
-  else active.add(b.dataset.f);
+  if (active.has(b.dataset.f)) active.delete(b.dataset.f); else active.add(b.dataset.f);
   store.set('filters', [...active]);
-  update();
+  render();
 });
-$('#views').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('[data-sort]');
+  if (s) { sort = s.dataset.sort; store.set('sort', sort); render(); }
+  if (e.target.closest('[data-clear]')) { active.clear(); $('#q').value = ''; store.set('filters', []); render(); }
+});
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-v]');
   if (!b) return;
   view = b.dataset.v;
-  update();
+  open = null;
+  render();
 });
-$('#empty').addEventListener('click', (e) => {
-  if (e.target.id !== 'reset') return;
-  active.clear(); $('#q').value = ''; store.set('filters', []);
-  update();
-});
-$('#sort').addEventListener('change', (e) => { sort = e.target.value; store.set('sort', sort); render(); });
 $('#q').addEventListener('input', render);
-
-// --- Add a job: publishes the pasted text to the private "<topic>-add" ntfy topic; the next scrape picks it up ---
-const dialog = $('#add');
-const NTFY = 'https://ntfy.sh';
-$('#add-open').addEventListener('click', () => {
-  $('#add-topic').value = store.get('ntfyTopic', '');
-  $('#add-msg').textContent = '';
-  dialog.showModal();
-  ($('#add-topic').value ? $('#add-text') : $('#add-topic')).focus();
-});
-$('#add-cancel').addEventListener('click', () => dialog.close());
-$('#add-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const text = $('#add-text').value.trim();
-  const topic = $('#add-topic').value.trim().replace(/-add$/, '');
-  const msg = $('#add-msg');
-  if (!/^[\w-]{1,64}$/.test(topic)) { msg.textContent = 'Enter your ntfy topic (letters, numbers, - and _).'; return; }
-  if (!text) { msg.textContent = 'Paste the post first.'; return; }
-  $('#add-submit').disabled = true;
-  msg.textContent = 'Sending…';
-  try {
-    const res = await fetch(`${NTFY}/${encodeURIComponent(topic)}-add`, { method: 'POST', body: text });
-    if (!res.ok) throw new Error(res.status);
-    store.set('ntfyTopic', topic);
-    $('#add-text').value = '';
-    msg.textContent = '✓ Sent. It will appear in the list after the next update (within 30 min).';
-    setTimeout(() => dialog.open && dialog.close(), 2500);
-  } catch {
-    msg.textContent = 'Could not send. Check your connection and topic, then try again.';
-  } finally { $('#add-submit').disabled = false; }
-});
 
 async function load() {
   try {
     const res = await fetch(`jobs.json?t=${Date.now()}`);
     data = await res.json();
   } catch {
-    $('#updated').textContent = 'Could not load jobs. Check your connection.';
+    $('#updated').textContent = 'Nema veze. Prikazani su zadnji spremljeni poslovi.';
     return;
   }
-  $('#updated').textContent = `Updated ${ago(data.updated) === 'now' ? 'just now' : `${ago(data.updated)} ago`} · ${data.jobs.length} jobs`;
   $('#status').innerHTML = Object.entries(data.status || {}).map(([n, s]) =>
-    `<li>${s.ok ? '✅' : '<span class="bad">⚠️</span>'} ${esc(n)}: ${s.skipped ? 'skipped this run' : s.ok ? `${s.kept} kept / ${s.raw} scanned` : esc(s.error || 'failed')}</li>`).join('');
-  update();
+    `<li><span class="dot${s.ok ? '' : ' bad'}"></span>${esc(n)}<span>${s.skipped ? 'preskočeno' : s.ok ? `${s.kept} od ${s.raw}` : esc(s.error || 'greška')}</span></li>`).join('');
+  render();
 }
 
 load();

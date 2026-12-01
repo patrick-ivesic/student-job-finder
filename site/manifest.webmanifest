@@ -1,12 +1,12 @@
 {
-  "name": "Student Job Finder",
-  "short_name": "Jobs",
-  "description": "Student jobs in Osijek and remote IT jobs",
+  "name": "Studentski poslovi Osijek",
+  "short_name": "Poslovi",
+  "description": "Studentski, IT i remote poslovi za Osijek",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#4f46e5",
+  "background_color": "#f5f1e8",
+  "theme_color": "#1f6e46",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
