@@ -141,6 +141,12 @@ export function workMode(text) {
   if (STRONG_REMOTE.test(text) && !/\b(hybrid|hibrid)/i.test(text)) return 'remote';
   return SAYS_REMOTE.test(text) && !ON_SITE.test(text) ? 'remote' : 'onsite';
 }
+// Every run, for LinkedIn jobs saved earlier: re-check "remote" against the ad text stored with the job,
+// so a job LinkedIn no longer lists can't keep an outdated remote label for its last 7 days.
+export function recheckLinkedIn(j) {
+  if (j.source !== 'linkedin.com' || !j.remote || workMode(j.description || '') === 'remote') return j;
+  return { ...j, remote: false, location: (j.location || '').replace(/^Remote · /, '') };
+}
 const VERDICT_VERSION = 2;   // bump when workMode changes, so cached verdicts are re-checked
 
 async function verifyWorkMode(jobs, { delay, dataDir, blocked = false }) {
