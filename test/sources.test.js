@@ -7,7 +7,7 @@ import os from 'os';
 import path from 'path';
 
 process.env.NTFY_TOPIC = 'test-topic';   // ntfy.js reads it at import time
-const { studentskiPoslovi, linkedin } = await import('../scraper/sources/croatia.js');
+const { studentskiPoslovi, posaoHr, linkedin } = await import('../scraper/sources/croatia.js');
 const { remotive, weWorkRemotely } = await import('../scraper/sources/remote.js');
 const { adapters } = await import('../scraper/sources/companies.js');
 const ntfy = await import('../scraper/ntfy.js');
@@ -45,6 +45,24 @@ test('studentski-poslovi.hr: cards, dates, emoji, salary, work-from-home path', 
   const home = jobs.at(-1);
   assert.equal(home.remote, true);
   assert.equal(home.location, 'Rad od kuće, Osijek');
+});
+
+test('posao.hr: featured + plain cards, county-only listing, stops when a page adds nothing new', async () => {
+  stubFetch([[has('posao.hr/zupanije/osjecko-baranjska/'), fixture('posao-hr.html')]]);
+  const jobs = await posaoHr({ delay: 0 });
+  assert.equal(calls.length, 2, 'page 2 repeats page 1 → stop');
+  assert.ok(calls.every((u) => !u.includes('/poslovi/')), 'stays out of the robots.txt-disallowed search');
+  assert.deepEqual(jobs.map((j) => j.id), ['ph-900001', 'ph-900002', 'ph-900003', 'ph-900004']);
+  assert.equal(jobs[3].nationwide, true, '"više lokacija" ad from a nationwide chain');
+  assert.equal(jobs[1].nationwide, undefined);
+  const [featured, dev, home] = jobs;
+  assert.equal(featured.company, 'Acme d.o.o.');
+  assert.equal(featured.location, 'Split, Osijek, Zagreb');
+  assert.equal(dev.title, 'Junior programer (m/ž)');
+  assert.equal(dev.company, 'Softver d.o.o.');
+  assert.equal(dev.url, 'https://www.posao.hr/oglasi/junior-programer-m-z/900002/');
+  assert.equal(home.location, 'Rad od kuće', 'truncation dots removed');
+  assert.equal(home.remote, true);
 });
 
 test('LinkedIn: parses cards and rejects "remote" jobs whose posting says hybrid', async () => {
@@ -100,6 +118,16 @@ test('WeWorkRemotely RSS: "Company: Title: more" split', async () => {
   assert.equal(j.location, 'Anywhere in the World');
   assert.equal(j.description, 'Build React apps.');
   assert.equal(j.posted, '2026-11-30T10:00:00.000Z');
+});
+
+test('companies.json: every entry has a name, slug and a supported adapter', () => {
+  const list = JSON.parse(fixture('../../scraper/companies.json'));
+  assert.ok(list.length > 0);
+  for (const c of list) {
+    assert.ok(c.name && c.slug, JSON.stringify(c));
+    assert.equal(typeof adapters[c.ats], 'function', `${c.name}: unknown ats "${c.ats}"`);
+  }
+  assert.equal(new Set(list.map((c) => c.slug)).size, list.length, 'slugs are unique (they prefix job ids)');
 });
 
 const company = (extra) => ({ name: 'Example', slug: 'example', ...extra });

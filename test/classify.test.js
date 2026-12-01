@@ -59,6 +59,23 @@ test('regressions from real scrapes', () => {
   assert.equal(hr('Open Application (job/internship)', 'Zagreb/Osijek').keep, true, 'open internship applications stay');
 });
 
+test('company jobs without allLevels: only trainee / junior / student posts', () => {
+  const co = (title) => hr(title, 'Osijek, Croatia', { source: 'company careers' }).keep;
+  for (const t of ['Graduate Trainee Program Tooling Technician', 'Quality Technician Jr.', 'Studentska developerska praksa'])
+    assert.equal(co(t), true, t);
+  for (const t of ['CNC Operater (m/ž)', 'Tooling Engineer', 'Injection molding operator', 'Material Handler'])
+    assert.equal(co(t), false, t);
+});
+
+test('nationwide ads ("više lokacija") count only when they are student / entry-level', () => {
+  const nw = (title, location = 'više lokacija') => hr(title, location, { source: 'posao.hr', nationwide: true }).keep;
+  assert.equal(nw('Studentski posao (m/ž)'), true);
+  assert.equal(nw('Prodavač - blagajnik, pola radnog vremena'), true);
+  assert.equal(nw('Mesar (m/ž)'), false);
+  assert.equal(nw('Senior student coordinator'), false);
+  assert.equal(hr('Studentski posao (m/ž)', 'više lokacija').keep, false, 'without the flag, an unknown location is not Osijek');
+});
+
 test('IT jobs rank above non-IT', () => {
   assert.ok(hr('Junior developer', 'Osijek').score > hr('Student - trgovina', 'Osijek', { studentSource: true }).score);
 });

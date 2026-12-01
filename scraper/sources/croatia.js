@@ -43,6 +43,35 @@ export async function studentskiPoslovi({ delay = 800 } = {}) {
   return jobs;
 }
 
+// posao.hr — general Croatian board. Uses the Osječko-baranjska county listing (robots.txt allows /zupanije/,
+// not the /poslovi/<filter>/ search), which also includes ads open in all of Croatia (chains hiring students
+// at "više lokacija"); those are flagged `nationwide`. Two card layouts: featured (div.intro) and plain rows.
+// It's not a student board, so the classifier keeps only student / entry-level / part-time posts.
+const NATIONWIDE = /vi[sš]e lokacija|cijela hrvatska|^hrvatska$|^croatia$|cijeloj hrvatskoj/i;
+export async function posaoHr({ delay = 1000, maxPages = 12 } = {}) {
+  const base = 'https://www.posao.hr/zupanije/osjecko-baranjska/';
+  const jobs = new Map();
+  for (let page = 1; page <= maxPages; page++) {
+    if (page > 1) await sleep(delay);
+    const $ = cheerio.load(await get(page === 1 ? base : `${base}stranica/${page}`));
+    const before = jobs.size;
+    const add = (a, title, company, location) => {
+      const href = $(a).attr('href') || '';
+      const id = href.match(/\/oglasi\/[^/]+\/(\d+)/)?.[1];
+      if (!id || !title || jobs.has(`ph-${id}`)) return;
+      const loc = location.replace(/\.{3}$|…$/, '').trim();
+      jobs.set(`ph-${id}`, { id: `ph-${id}`, title, company, location: loc, remote: /rad od ku[cć]e|work at home|remote/i.test(loc),
+        ...(NATIONWIDE.test(loc) && { nationwide: true }), url: new URL(href, base).href, source: 'posao.hr', market: 'hr' });
+    };
+    $('div.intro a[href*="/oglasi/"]').each((_, a) => add(a, clean($(a).find('strong').text()),
+      $(a).closest('.group').find('.logo img').attr('alt') || '', clean($(a).find('.location_system').not('.date_system').text())));
+    $('a[href*="/oglasi/"]').has('.search_grid').each((_, a) => add(a, clean($(a).find('.title').text()),
+      clean($(a).find('.employer').text()), clean($(a).find('.location').text())));
+    if (jobs.size === before) break;                     // past the last page (featured cards repeat on every page)
+  }
+  return [...jobs.values()];
+}
+
 // LinkedIn public (guest) job search — no login.
 // LinkedIn rate-limits shared CI IPs hard → run at most every 2 h, 9 single-keyword searches a few seconds apart,
 // and stop at the first 429 instead of waiting it out (the next run picks up where this one left off).

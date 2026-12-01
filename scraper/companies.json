@@ -11,5 +11,5 @@
   { "name": "Infobip", "ats": "workday", "slug": "infobip", "host": "infobip.wd3.myworkdayjobs.com", "tenant": "infobip", "site": "InfobipCareers", "search": "Osijek" },
   { "name": "Gideon Brothers", "ats": "odoo", "slug": "gideon", "url": "https://erp.gideon.ai/jobs" },
   { "name": "Lumen Spei", "ats": "headings", "slug": "lumenspei", "url": "https://lumenspei.com/careers/", "location": "Osijek (or Niš), on-site", "startHeading": "positions", "stopHeading": "perks|about|apply" },
-  { "name": "Jabil", "ats": "radancy", "slug": "jabil", "url": "https://jobs.jabil.com/en/search-jobs/Osijek", "location": "Osijek", "allLevels": true, "pageUrl": "https://jobs.jabil.com/en/search-jobs/Osijek/626/1?p={p}" }
+  { "name": "Jabil", "ats": "radancy", "slug": "jabil", "url": "https://jobs.jabil.com/en/search-jobs/Osijek", "location": "Osijek", "pageUrl": "https://jobs.jabil.com/en/search-jobs/Osijek/626/1?p={p}" }
 ]

@@ -44,8 +44,12 @@ export function classify(job) {
   }
 
   // --- rules ---
+  // "više lokacija" / all-of-Croatia ads (chains hiring students everywhere) may include Osijek: allowed when entry-level
+  const nationwide = job.nationwide === true && !remote && !osijek;
+
   let keep;
-  if (!remote && !osijek) keep = false;                 // on-site outside Osijek
+  if (!remote && !osijek && !nationwide) keep = false;  // on-site outside Osijek
+  else if (nationwide) keep = (entry || job.studentSource) && !senior;
   else if (job.market === 'intl') keep = it && entry && !senior && region !== 'restricted';
   else keep = (entry || job.studentSource || job.allLevels) && !senior;   // allLevels: per-company opt-in (companies.json)
   if (PLACEHOLDER_RE.test(title)) keep = false;

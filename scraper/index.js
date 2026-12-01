@@ -17,7 +17,7 @@ const QUIET = process.env.NOTIFY_QUIET || '22-8';
 const MODE = process.env.NOTIFY_MODE || 'all';
 
 const sources = {
-  'studentski-poslovi.hr': hr.studentskiPoslovi, 'linkedin.com': hr.linkedin,
+  'studentski-poslovi.hr': hr.studentskiPoslovi, 'posao.hr': hr.posaoHr, 'linkedin.com': hr.linkedin,
   'remotive.com': intl.remotive, 'remoteok.com': intl.remoteOk, 'arbeitnow.com': intl.arbeitnow,
   'himalayas.app': intl.himalayas, 'jobicy.com': intl.jobicy, 'weworkremotely.com': intl.weWorkRemotely,
   [COMPANY_SOURCE]: companies,
