@@ -8,13 +8,14 @@ const base = { market: 'intl', remote: true };
 export async function remotive() {
   const { jobs } = await get('https://remotive.com/api/remote-jobs?category=software-dev&limit=300', { json: true });
   return jobs.map((j) => ({ ...base, id: `rv-${j.id}`, title: j.title, company: j.company_name, location: j.candidate_required_location || 'Worldwide',
-    url: j.url, posted: iso(j.publication_date), tags: [...(j.tags || []), j.job_type || ''], salary: j.salary || undefined, source: 'remotive.com' }));
+    url: j.url, posted: iso(j.publication_date), tags: [...(j.tags || []), j.job_type || ''], salary: j.salary || undefined, source: 'remotive.com',
+    logoUrl: j.company_logo || undefined }));
 }
 
 export async function remoteOk() {
   const data = await get('https://remoteok.com/api', { json: true });
   return data.filter((j) => j.id && j.position).map((j) => ({ ...base, id: `rok-${j.id}`, title: j.position, company: j.company, location: j.location || 'Worldwide',
-    url: j.url, posted: iso(j.date), tags: j.tags || [], source: 'remoteok.com' }));
+    url: j.url, posted: iso(j.date), tags: j.tags || [], source: 'remoteok.com', logoUrl: j.company_logo || j.logo || undefined }));
 }
 
 export async function arbeitnow() {
@@ -26,7 +27,7 @@ export async function arbeitnow() {
 export async function jobicy() {
   const { jobs } = await get('https://jobicy.com/api/v2/remote-jobs?count=100&industry=dev', { json: true });
   return (jobs || []).map((j) => ({ ...base, id: `jc-${j.id}`, title: j.jobTitle, company: j.companyName, location: j.jobGeo || 'Anywhere',
-    url: j.url, posted: iso(j.pubDate), tags: [j.jobLevel || '', ...(j.jobType || [])], source: 'jobicy.com' }));
+    url: j.url, posted: iso(j.pubDate), tags: [j.jobLevel || '', ...(j.jobType || [])], source: 'jobicy.com', logoUrl: j.companyLogo || undefined }));
 }
 
 export async function weWorkRemotely() {

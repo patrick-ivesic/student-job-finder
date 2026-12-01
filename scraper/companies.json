@@ -1,15 +1,15 @@
 [
-  { "name": "Mono", "ats": "smartrecruiters", "slug": "MonoSoftware" },
-  { "name": "Endava", "ats": "smartrecruiters", "slug": "Endava", "query": "&country=hr" },
-  { "name": "Span", "ats": "talentlyft", "slug": "span", "themeId": 2, "lang": "en" },
-  { "name": "Ericsson Nikola Tesla", "ats": "talentlyft", "slug": "ericsson-nikola-tesla", "themeId": 2, "lang": "en" },
-  { "name": "Barrage", "ats": "talentlyft", "slug": "barrage", "themeId": 2, "lang": "en" },
-  { "name": "Factory", "ats": "talentlyft", "slug": "factory", "themeId": 2, "lang": "hr" },
-  { "name": "Bornfight", "ats": "talentlyft", "slug": "bornfight", "themeId": 2, "lang": "en" },
-  { "name": "Spyrosoft", "ats": "teamtailor", "slug": "spyrosoft", "host": "careers.spyro-soft.com" },
-  { "name": "Enea", "ats": "teamtailor", "slug": "enea", "host": "careers.enea.com" },
-  { "name": "Infobip", "ats": "workday", "slug": "infobip", "host": "infobip.wd3.myworkdayjobs.com", "tenant": "infobip", "site": "InfobipCareers", "search": "Osijek" },
-  { "name": "Gideon Brothers", "ats": "odoo", "slug": "gideon", "url": "https://erp.gideon.ai/jobs" },
-  { "name": "Lumen Spei", "ats": "headings", "slug": "lumenspei", "url": "https://lumenspei.com/careers/", "location": "Osijek (or Niš), on-site", "startHeading": "positions", "stopHeading": "perks|about|apply" },
-  { "name": "Jabil", "ats": "radancy", "slug": "jabil", "url": "https://jobs.jabil.com/en/search-jobs/Osijek", "location": "Osijek", "pageUrl": "https://jobs.jabil.com/en/search-jobs/Osijek/626/1?p={p}" }
+  { "name": "Mono", "website": "mono.software", "ats": "smartrecruiters", "slug": "MonoSoftware" },
+  { "name": "Endava", "website": "endava.com", "ats": "smartrecruiters", "slug": "Endava", "query": "&country=hr" },
+  { "name": "Span", "website": "span.eu", "ats": "talentlyft", "slug": "span", "themeId": 2, "lang": "en" },
+  { "name": "Ericsson Nikola Tesla", "website": "ericsson.com", "ats": "talentlyft", "slug": "ericsson-nikola-tesla", "themeId": 2, "lang": "en" },
+  { "name": "Barrage", "website": "barrage.net", "ats": "talentlyft", "slug": "barrage", "themeId": 2, "lang": "en" },
+  { "name": "Factory", "website": "factory.hr", "ats": "talentlyft", "slug": "factory", "themeId": 2, "lang": "hr" },
+  { "name": "Bornfight", "website": "bornfight.com", "ats": "talentlyft", "slug": "bornfight", "themeId": 2, "lang": "en" },
+  { "name": "Spyrosoft", "website": "spyro-soft.com", "ats": "teamtailor", "slug": "spyrosoft", "host": "careers.spyro-soft.com" },
+  { "name": "Enea", "website": "enea.com", "ats": "teamtailor", "slug": "enea", "host": "careers.enea.com" },
+  { "name": "Infobip", "website": "infobip.com", "ats": "workday", "slug": "infobip", "host": "infobip.wd3.myworkdayjobs.com", "tenant": "infobip", "search": "Osijek", "site": "InfobipCareers" },
+  { "name": "Gideon Brothers", "website": "gideon.ai", "ats": "odoo", "slug": "gideon", "url": "https://erp.gideon.ai/jobs" },
+  { "name": "Lumen Spei", "website": "lumenspei.com", "ats": "headings", "slug": "lumenspei", "url": "https://lumenspei.com/careers/", "location": "Osijek (or Niš), on-site", "startHeading": "positions", "stopHeading": "perks|about|apply" },
+  { "name": "Jabil", "website": "jabil.com", "ats": "radancy", "slug": "jabil", "url": "https://jobs.jabil.com/en/search-jobs/Osijek", "location": "Osijek", "pageUrl": "https://jobs.jabil.com/en/search-jobs/Osijek/626/1?p={p}" }
 ]

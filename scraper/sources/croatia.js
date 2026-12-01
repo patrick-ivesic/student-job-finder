@@ -55,18 +55,20 @@ export async function posaoHr({ delay = 1000, maxPages = 12 } = {}) {
     if (page > 1) await sleep(delay);
     const $ = cheerio.load(await get(page === 1 ? base : `${base}stranica/${page}`));
     const before = jobs.size;
-    const add = (a, title, company, location) => {
+    const add = (a, title, company, location, logo) => {
       const href = $(a).attr('href') || '';
       const id = href.match(/\/oglasi\/[^/]+\/(\d+)/)?.[1];
       if (!id || !title || jobs.has(`ph-${id}`)) return;
       const loc = location.replace(/\.{3}$|…$/, '').trim();
       jobs.set(`ph-${id}`, { id: `ph-${id}`, title, company, location: loc, remote: /rad od ku[cć]e|work at home|remote/i.test(loc),
-        ...(NATIONWIDE.test(loc) && { nationwide: true }), url: new URL(href, base).href, source: 'posao.hr', market: 'hr' });
+        ...(NATIONWIDE.test(loc) && { nationwide: true }), url: new URL(href, base).href, source: 'posao.hr', market: 'hr',
+        ...(logo && { logoUrl: new URL(logo, base).href }) });
     };
     $('div.intro a[href*="/oglasi/"]').each((_, a) => add(a, clean($(a).find('strong').text()),
-      $(a).closest('.group').find('.logo img').attr('alt') || '', clean($(a).find('.location_system').not('.date_system').text())));
+      $(a).closest('.group').find('.logo img').attr('alt') || '', clean($(a).find('.location_system').not('.date_system').text()),
+      $(a).closest('.group').find('.logo img').attr('src')));
     $('a[href*="/oglasi/"]').has('.search_grid').each((_, a) => add(a, clean($(a).find('.title').text()),
-      clean($(a).find('.employer').text()), clean($(a).find('.location').text())));
+      clean($(a).find('.employer').text()), clean($(a).find('.location').text()), $(a).find('.company img').attr('src')));
     if (jobs.size === before) break;                     // past the last page (featured cards repeat on every page)
   }
   return [...jobs.values()];
@@ -116,6 +118,7 @@ export async function linkedin({ dry = false, delay = 4000, dataDir = 'data' } =
         remote: !!q.remote,
         url: (c.find('a.base-card__full-link').attr('href') || '').split('?')[0],
         posted: c.find('time').attr('datetime') ? new Date(c.find('time').attr('datetime')).toISOString() : undefined,
+        logoUrl: c.find('img[data-delayed-url]').attr('data-delayed-url') || undefined,
         source: 'linkedin.com',
         market: q.market,
       });

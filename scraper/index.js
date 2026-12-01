@@ -3,10 +3,11 @@
 import fs from 'fs';
 import * as hr from './sources/croatia.js';
 import * as intl from './sources/remote.js';
-import { companies, SOURCE as COMPANY_SOURCE } from './sources/companies.js';
+import { companies, websiteFor, SOURCE as COMPANY_SOURCE } from './sources/companies.js';
 import * as push from './ntfy.js';
 import { filterAndDedupe, mergeHistory, isQuiet, updateSeen, pushQueue, checkHealth } from './pipeline.js';
 import { addDetails } from './details.js';
+import { addLogos } from './logos.js';
 
 const DRY = process.argv.includes('--dry');   // scrape and write jobs.json, but no pushes and no state changes
 const JOBS_FILE = 'data/jobs.json';
@@ -64,7 +65,9 @@ const failedSources = new Set(Object.entries(status).filter(([, s]) => !s.ok).ma
 // 3b. details for the app (summary / pay / job type): each job page fetched once, cached in data/details.json
 // jobs from a source that was removed from the list above disappear at once instead of lingering for 7 days
 const known = (j) => j.source === 'manual' || j.source in sources;
-const merged = await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources }));
+// 3c. company logos, downloaded once into data/logos so the app only loads its own files
+const withSite = (j) => (j.source === COMPANY_SOURCE && !j.logoSite && websiteFor(j.company) ? { ...j, logoSite: websiteFor(j.company) } : j);
+const merged = await addLogos((await addDetails(mergeHistory(current, db.jobs.filter(known), { failedSources }))).map(withSite));
 
 // 4. notify (ntfy push)
 const { fresh, seen } = updateSeen(state.seen, merged);
