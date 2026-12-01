@@ -1,17 +1,33 @@
 {
   "name": "student-job-finder",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Serverless job radar for students in Osijek: scrapes 9 job sources, filters by location, work mode and seniority, pushes new jobs via ntfy and publishes a PWA on GitHub Pages.",
+  "keywords": [
+    "scraper",
+    "pwa",
+    "github-actions",
+    "github-pages",
+    "ntfy",
+    "cheerio",
+    "jobs"
+  ],
+  "homepage": "https://patrick-ivesic.github.io/student-job-finder/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/patrick-ivesic/student-job-finder.git"
+  },
+  "license": "ISC",
+  "author": "patrick-ivesic (https://github.com/patrick-ivesic)",
+  "type": "module",
+  "main": "scraper/index.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test test/*.test.js",
     "scrape": "node scraper/index.js",
     "dev": "node scripts/serve.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
   "dependencies": {
     "cheerio": "^1.2.0"
   }
