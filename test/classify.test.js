@@ -40,6 +40,25 @@ test('IT detection', () => {
     assert.equal(hr(t, 'Osijek').it, false, t);
 });
 
+test('regressions from real scrapes', () => {
+  // Himalayas tagged a Hindi writing gig "AI-Evaluator" → must not count as IT
+  const writer = intl('Bilingual Hindi Writer - Evaluator', 'Worldwide', { tags: ['Bilingual-Writer', 'AI-Evaluator', 'Entry-level'] });
+  assert.equal(writer.it, false);
+  assert.equal(writer.keep, false);
+  // a tag still makes a neutral title IT
+  assert.equal(intl('Associate', 'Worldwide', { tags: ['Python', 'Entry-level'] }).it, true);
+  // "Part-Time" abroad is not an entry-level signal (WeWorkRemotely contract gig)
+  assert.equal(intl('Full-Stack Engineer', 'Anywhere', { description: 'Part-Time AI code evaluation, $50–$100 per hour' }).keep, false);
+  // ...and a senior posting that mentions juniors in its description stays out
+  assert.equal(intl('Backend Engineer', 'Worldwide', { description: 'You will mentor junior engineers.' }).keep, false);
+  // on Croatian boards part-time still counts
+  assert.equal(hr('Prodavač - pola radnog vremena', 'Osijek').keep, true);
+  // always-open talent pool posts are not jobs
+  assert.equal(hr('Join Our Talent Community', 'Osijek', { allLevels: true }).keep, false);
+  assert.equal(hr('Pridružite se našoj bazi kandidata za radnike u proizvodnji!', 'Osijek', { allLevels: true }).keep, false);
+  assert.equal(hr('Open Application (job/internship)', 'Zagreb/Osijek').keep, true, 'open internship applications stay');
+});
+
 test('IT jobs rank above non-IT', () => {
   assert.ok(hr('Junior developer', 'Osijek').score > hr('Student - trgovina', 'Osijek', { studentSource: true }).score);
 });
