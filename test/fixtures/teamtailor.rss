@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <item>
+      <title>Junior QA Engineer</title>
+      <link>https://careers.example.com/jobs/101-junior-qa-engineer</link>
+      <guid>101</guid>
+      <pubDate>Fri, 27 Nov 2026 09:00:00 +0000</pubDate>
+      <description>&lt;p&gt;Test things.&lt;/p&gt;</description>
+      <remoteStatus>none</remoteStatus>
+      <tt:locations><tt:location><tt:city>Osijek</tt:city></tt:location><tt:location><tt:city>Zagreb</tt:city></tt:location></tt:locations>
+    </item>
+    <item>
+      <title>Data Engineer</title>
+      <link>https://careers.example.com/jobs/102-data-engineer</link>
+      <guid>102</guid>
+      <pubDate>Fri, 27 Nov 2026 09:00:00 +0000</pubDate>
+      <description>Remote role</description>
+      <remoteStatus>fully</remoteStatus>
+    </item>
+  </channel>
+</rss>

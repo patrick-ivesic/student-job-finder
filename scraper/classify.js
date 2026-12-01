@@ -6,7 +6,13 @@
 const norm = (s = '') => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
 const IT_RE = /\b(software|developer\w*|develop(ment)?|programer\w*|programmer|programiran\w*|programsk\w*|razvoj softvera|software engineer|support engineer|data engineer|qa engineer|test engineer|frontend|front-end|backend|back-end|full[- ]?stack|web|mobile|android|ios|flutter|react|angular|vue|node|javascript|typescript|python|java|kotlin|swift|c\+\+|c#|\.net|php|golang|rust|sql|data|machine learning|\bml\b|\bai\b|devops|cloud|cyber|security|qa|tester|testiranj|test automation|embedded|ugradbeni|it support|helpdesk|sysadmin|sistem ?admin|network|mrez|ux|ui|game dev|unity|unreal|informati|racunal|computer|tech|sap|erp|business intelligence)\b/;
-const ENTRY_RE = /\b(intern(ship)?s?|junior|jr\.?|student(ski|ica|i|a)?|trainee|graduate|entry[- ]level|praksa|praktikant|pripravni(k|ca)|apprentice|working student|werkstudent|part[- ]time|honorarn|pola radnog)\b/;
+const ENTRY_RE = /\b(intern(ship)?s?|junior|jr\.?|student(ski|ica|i|a)?|trainee|graduate|entry[- ]level|praksa|praktikant|pripravni(k|ca)|apprentice|working student|werkstudent)\b/;
+// Part-time is a student signal on Croatian boards, but abroad it says nothing about seniority.
+const PART_TIME_RE = /\b(part[- ]time|honorarn\w*|pola radnog)\b/;
+// Titles that are not IT even when a tag says "AI" or "data" (AI evaluator, data entry, content gigs).
+const NON_IT_TITLE_RE = /\b(writer|evaluator|annotat\w*|translat\w*|transcri\w*|content|copywrit\w*|tutor|sales|marketing|account executive|recruit\w*|customer|data entry)\b/;
+// Always-open "send us your CV" posts: not one specific opening, shown in their own tab in the app.
+const OPEN_APP_RE = /\b(talent (community|pool|network)|bazi? kandidata|open application|(spontaneous|unsolicited|general|speculative) application|otvorena prijava|otvorene prijave|opca prijava)\b/;
 const REMOTE_RE = /\b(remote|rad od kuce|od kuce|online|work from home|wfh|na daljinu|anywhere|telecommut|distributed)\b/;
 const HYBRID_RE = /\b(hybrid|hibrid)/;
 const SENIOR_RE = /\b(senior|sr\.|lead|principal|staff|head of|director|manager|architect|vp)\b/;
@@ -18,13 +24,19 @@ export function classify(job) {
   const text = norm(`${job.title} ${job.tags?.join(' ') || ''} ${job.description || ''}`);
   const all = `${text} ${loc}`;
 
-  const itText = norm(`${job.title} ${job.tags?.join(' ') || ''}`);
-  const it = IT_RE.test(itText) || /c\+\+|c#|\.net/.test(itText);
-  const entry = ENTRY_RE.test(all) || job.studentSource === true;
-  const senior = SENIOR_RE.test(norm(job.title));
+  const title = norm(job.title);
+  const tags = norm(job.tags?.join(' ') || '');
+  const isIt = (s) => IT_RE.test(s) || /c\+\+|c#|\.net/.test(s);
+  const it = isIt(title) || (isIt(tags) && !NON_IT_TITLE_RE.test(title));
+  const entry = job.market === 'intl'
+    ? ENTRY_RE.test(`${title} ${tags}`)                        // abroad: descriptions mention "mentor juniors" etc., trust title + tags only
+    : ENTRY_RE.test(all) || PART_TIME_RE.test(all) || job.studentSource === true;
+  const senior = SENIOR_RE.test(title);
   const hybrid = HYBRID_RE.test(all);
-  const remote = !hybrid && (job.remote === true || REMOTE_RE.test(loc) || REMOTE_RE.test(norm(job.title)));
-  const osijek = /osijek/.test(loc) || (!loc && /osijek/.test(text));
+  const remote = !hybrid && (job.remote === true || REMOTE_RE.test(loc) || REMOTE_RE.test(title));
+  // "Osijek-Baranja" is the county: "Trnava, Osijek-Baranja" (a LinkedIn mismatch) is not Osijek; the county alone counts
+  const COUNTY = /osijek[- ]baranj\w*( county| zupanija)?/g;
+  const osijek = /osijek/.test(loc.replace(COUNTY, '')) || /^\s*osijek[- ]baranj/.test(loc) || (!loc && /osijek/.test(text));
 
   let region = 'croatia';
   if (job.market === 'intl') {
@@ -34,10 +46,15 @@ export function classify(job) {
   }
 
   // --- rules ---
+  // "više lokacija" / all-of-Croatia ads (chains hiring students everywhere) may include Osijek: allowed when entry-level
+  const nationwide = job.nationwide === true && !remote && !osijek;
+
   let keep;
-  if (!remote && !osijek) keep = false;                 // on-site outside Osijek
-  else if (job.market === 'intl') keep = it && entry && !senior && region !== 'restricted';
+  if (!remote && !osijek && !nationwide) keep = false;  // on-site outside Osijek
+  else if (nationwide) keep = (entry || job.studentSource) && !senior;
+  else if (job.market === 'intl') keep = it && entry && !senior && region === 'open';   // abroad: only if open to Croatia (worldwide / Europe / EU)
   else keep = (entry || job.studentSource || job.allLevels) && !senior;   // allLevels: per-company opt-in (companies.json)
+  const openApp = OPEN_APP_RE.test(title);
   if (job.source === 'manual') keep = true;             // manual paste-ins always kept
 
   let score = 0;
@@ -49,5 +66,6 @@ export function classify(job) {
   const ageDays = (Date.now() - new Date(job.posted || Date.now())) / 864e5;
   score += Math.max(0, 14 - ageDays);
 
-  return { ...job, it, remote, osijek, region, keep: Boolean(keep), score: Math.round(score) };
+  const { openApp: _, ...rest } = job;   // recomputed every run, so a rule change also updates old jobs
+  return { ...rest, it, remote, osijek, region, ...(openApp && { openApp: true }), keep: Boolean(keep), score: Math.round(score) };
 }

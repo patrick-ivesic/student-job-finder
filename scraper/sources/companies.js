@@ -1,5 +1,5 @@
 // Company career pages via their hiring platform's public job feed (no scraping of HTML layouts).
-// Add companies in scraper/companies.json: { "name": "...", "ats": "greenhouse|lever|workable|teamtailor|recruitee|personio|smartrecruiters|bamboohr", "slug": "..." }
+// Add companies in scraper/companies.json: { "name": "...", "website": "example.com", "ats": "greenhouse|lever|…", "slug": "..." } (website → logo)
 import fs from 'fs';
 import * as cheerio from 'cheerio';
 import { get, clean, stripHtml } from '../http.js';
@@ -7,7 +7,8 @@ import { get, clean, stripHtml } from '../http.js';
 const iso = (d) => { const t = new Date(d); return isNaN(t) ? undefined : t.toISOString(); };
 const decode = (s = '') => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 export const SOURCE = 'company careers';
-const job = (c, j) => ({ company: c.name, source: SOURCE, market: 'hr', ...(c.allLevels && { allLevels: true }), ...j, id: `co-${c.slug}-${j.id}` });
+const job = (c, j) => ({ company: c.name, source: SOURCE, market: 'hr', ...(c.allLevels && { allLevels: true }), ...(c.website && { logoSite: c.website }),
+  ...j, id: `co-${c.slug}-${j.id}` });
 
 const adapters = {
   async greenhouse(c) {
@@ -56,7 +57,7 @@ const adapters = {
   // Workday (Infobip): POST search API; searchText narrows to Osijek, locations come back as "4 Locations"
   async workday(c) {
     const { jobPostings = [] } = await get(`https://${c.host}/wday/cxs/${c.tenant}/${c.site}/jobs`,
-      { json: true, method: 'POST', body: { appliedFacets: {}, limit: 20, offset: 0, searchText: c.search || 'Osijek' } });
+      { json: true, method: 'POST', retries: 1, body: { appliedFacets: {}, limit: 20, offset: 0, searchText: c.search || 'Osijek' } });
     return jobPostings.map((j) => job(c, { id: j.bulletFields?.[0] || j.externalPath, title: j.title,
       url: `https://${c.host}/en-US/${c.site}${j.externalPath}`,
       location: `${c.search || 'Osijek'} (${j.locationsText}, ${j.remoteType || 'Onsite'})`, remote: j.remoteType === 'Remote' }));
@@ -134,10 +135,23 @@ const adapters = {
   },
 };
 
+const loadList = () => { try { return JSON.parse(fs.readFileSync(new URL('../companies.json', import.meta.url), 'utf8')); } catch { return []; } };
+
+// Company website by name, for jobs carried over from runs before they had a logoSite
+export function websiteFor(name) {
+  return loadList().find((c) => c.name === name)?.website;
+}
+
+// Re-apply today's companies.json settings to a job saved by an earlier run (allLevels may have been switched off)
+export function withCompanySettings(j) {
+  if (j.source !== SOURCE) return j;
+  const { allLevels, ...rest } = j;
+  return loadList().find((c) => c.name === j.company)?.allLevels ? { ...rest, allLevels: true } : rest;
+}
+
 // One source entry for all companies; a failing company is logged and skipped, not fatal.
 export async function companies() {
-  let list = [];
-  try { list = JSON.parse(fs.readFileSync(new URL('../companies.json', import.meta.url), 'utf8')); } catch {}
+  const list = loadList();
   if (!list.length) return Object.assign([], { skipped: true });   // no companies configured yet
   const out = [];
   const failed = [];

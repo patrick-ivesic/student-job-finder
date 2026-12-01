@@ -57,7 +57,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build site
-        run: cp data/jobs.json site/jobs.json
+        run: |
+          cp data/jobs.json site/jobs.json
+          if [ -d data/logos ]; then cp -r data/logos site/logos; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

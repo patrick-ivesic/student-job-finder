@@ -3,50 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Student Job Finder</title>
-  <meta name="description" content="Student jobs in Osijek and remote IT jobs, updated every 30 minutes.">
-  <meta name="theme-color" content="#4f46e5">
+  <title>Studentski poslovi Osijek</title>
+  <meta name="description" content="Studentski, IT i remote poslovi za Osijek, ažurirano svakih 30 minuta.">
+  <meta name="theme-color" content="#1f6e46">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <img src="icon.svg" alt="" width="32" height="32">
-      <div>
-        <h1>Student Job Finder</h1>
-        <p id="updated" class="muted">Loading…</p>
-      </div>
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand">Studentski poslovi Osijek</p>
+      <h1 id="headline">Poslovi za tebe</h1>
+      <p id="updated" class="hero-sub" aria-live="polite">Učitavanje…</p>
+      <label class="search">
+        <span class="sr-only">Pretraži poslove</span>
+        <input id="q" type="search" placeholder="Pretraži posao, tvrtku, mjesto…" autocomplete="off" enterkeyhint="search">
+      </label>
     </div>
-    <input id="q" type="search" placeholder="Search title, company, location…" autocomplete="off">
-    <nav id="filters" class="chips" aria-label="Filters">
-      <button data-f="all" class="on">All</button>
-      <button data-f="it">💻 IT</button>
-      <button data-f="osijek">📍 Osijek</button>
-      <button data-f="remote">🌍 Remote</button>
-      <button data-f="hr">🇭🇷 Croatia</button>
-      <button data-f="intl">✈️ International</button>
-      <button data-f="new">🆕 New</button>
-      <button data-f="saved">★ Saved</button>
-      <button data-f="applied">✓ Applied</button>
-    </nav>
   </header>
 
-  <main>
-    <a class="banner" href="https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/" target="_blank" rel="noopener">
-      🔒 <span><b>Student servis Osijek</b> ads need your AAI login. Tap to check them, then share good ones to your ntfy "-add" topic.</span>
-    </a>
-    <p id="count" class="muted"></p>
+  <nav class="tabs wrap" id="tabs" aria-label="Popisi">
+    <button data-v="all" type="button">Poslovi</button>
+    <button data-v="open" type="button">Otvorene prijave</button>
+    <button data-v="saved" type="button">Spremljeno</button>
+    <button data-v="applied" type="button">Prijavljeno</button>
+    <button data-v="hidden" type="button">Skriveno</button>
+  </nav>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Filteri">
+        <button type="button" data-f="it">IT</button>
+        <button type="button" data-f="osijek">Osijek</button>
+        <button type="button" data-f="remote">Na daljinu</button>
+        <button type="button" data-f="hr">Hrvatska</button>
+        <button type="button" data-f="intl">Inozemstvo</button>
+        <button type="button" data-f="new">Novo</button>
+      </div>
+      <div class="sortbar">
+        <span id="count" aria-live="polite"></span>
+        <div class="sort" role="radiogroup" aria-label="Poredak">
+          <button type="button" role="radio" data-sort="best">Najbolje</button>
+          <button type="button" role="radio" data-sort="newest">Najnovije</button>
+        </div>
+      </div>
+    </div>
+
     <ul id="list" class="list"></ul>
-    <p id="empty" class="empty" hidden>No jobs match these filters.</p>
-    <details class="sources">
-      <summary>Sources &amp; status</summary>
-      <ul id="status"></ul>
-      <p class="muted">Seen a job on Facebook/Instagram? Share the post to your ntfy "-add" topic and it appears here within 30 min.</p>
-    </details>
+    <p id="empty" class="empty" hidden></p>
+
+    <footer class="foot">
+      <a class="servis" href="https://www.stucos.unios.hr/studentski-servis/oglasi-za-posao/" target="_blank" rel="noopener">
+        <strong>Student servis Osijek</strong><span>Oglasi traže AAI prijavu. Otvori ↗</span></a>
+      <details class="sources">
+        <summary>Izvori i stanje</summary>
+        <ul id="status"></ul>
+      </details>
+    </footer>
   </main>
 
   <script src="app.js" type="module"></script>

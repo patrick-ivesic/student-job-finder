@@ -1,8 +1,13 @@
-// Network-first for jobs.json, cache-first for the app shell → works offline with last data.
-const CACHE = 'sjf-v3';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'manifest.webmanifest'];
+// Network-first for everything same-origin, falling back to the cache when offline.
+// (Cache-first served stale CSS/icons after each deploy until the cache name was bumped by hand.)
+const CACHE = 'sjf-v8';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'icon-192.png', 'manifest.webmanifest', 'jobs.json',
+  'fonts/barlow-condensed-latin-800-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2'];
 
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))));
+  self.skipWaiting();
+});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
   self.clients.claim();
@@ -10,13 +15,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.endsWith('jobs.json') || url.pathname.endsWith('app.js') || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
-    e.respondWith(fetch(e.request).then((r) => {
-      const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put(url.pathname.endsWith('jobs.json') ? 'jobs.json' : e.request, copy));
-      return r;
-    }).catch(() => caches.match(url.pathname.endsWith('jobs.json') ? 'jobs.json' : e.request)));
-  } else {
-    e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
-  }
+  // jobs.json is fetched with a cache-busting ?t=…, so store and look it up without the query
+  const key = url.pathname.endsWith('jobs.json') ? new Request(new URL('jobs.json', self.registration.scope)) : e.request;
+  e.respondWith(fetch(e.request).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(key, copy)); }
+    return r;
+  }).catch(() => caches.match(key, { ignoreSearch: true })));
 });
